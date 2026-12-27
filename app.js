@@ -1,0 +1,214 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const KUNCI_PIN = 'surat-rci-pin';
+const NAMA_BIASA = 'Rafique'; // nama yang diisi dahulu dalam borang
+const BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+const RALAT = {
+  pin: 'PIN tidak betul. Cuba lagi.',
+  pin_banyak: 'Terlalu banyak PIN yang salah. Tunggu 10 minit, kemudian cuba lagi.',
+  data: 'Belum disimpan. Semak nama dan tarikh. Tarikh tidak boleh selepas hari ini.',
+  sibuk: 'Belum disimpan. Tekan butang sekali lagi.',
+  ralat: 'Belum disimpan. Tekan butang sekali lagi.',
+  rangkaian: 'Tidak dapat disahkan. Periksa internet, kemudian tekan butang sekali lagi.',
+};
+let kerusi = [], hariIni = '', pilihan = null, muatan = 0;
+const terbuka = new Set();
+const simpanan = {
+  get() { try { return localStorage.getItem(KUNCI_PIN) || this.sementara; } catch { return this.sementara; } },
+  set(p) { this.sementara = p; try { localStorage.setItem(KUNCI_PIN, p); } catch {} },
+  buang() { this.sementara = ''; try { localStorage.removeItem(KUNCI_PIN); } catch {} },
+  sementara: '',
+};
+
+function el(tag, kelas, teks) {
+  const e = document.createElement(tag);
+  if (kelas) e.className = kelas;
+  if (teks !== undefined) e.textContent = teks;
+  return e;
+}
+
+async function panggil(badan) {
+  const henti = new AbortController(), masa = setTimeout(() => henti.abort(), 30000);
+  try {
+    // text/plain: Apps Script tidak menyokong permintaan preflight CORS.
+    const r = await fetch(window.ALAMAT_API, badan
+      ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(badan), signal: henti.signal }
+      : { cache: 'no-store', signal: henti.signal });
+    const j = await r.json();
+    return j && typeof j.ok === 'boolean' ? j : { ok: false, ralat: 'rangkaian' };
+  } catch { return { ok: false, ralat: 'rangkaian' }; }
+  finally { clearTimeout(masa); }
+}
+
+async function muat(senyap) {
+  const giliran = ++muatan;
+  if (!senyap) { $('keadaan').textContent = 'Sedang membuka senarai…'; $('cubaLagi').hidden = true; }
+  const j = await panggil();
+  if (giliran !== muatan) return; // ada muatan atau simpanan yang lebih baharu
+  if (!j.ok) {
+    if (senyap) return;
+    $('keadaan').textContent = 'Senarai tidak dapat dibuka. Periksa internet, kemudian tekan "Cuba lagi".';
+    $('cubaLagi').hidden = false;
+    return;
+  }
+  kerusi = j.kerusi; hariIni = j.hariIni;
+  $('keadaan').textContent = ''; $('isi').hidden = false; $('kemajuan').hidden = false;
+  lukis();
+}
+
+const biasa = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const tarikhBiasa = t => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  return m ? `${+m[3]} ${BULAN[m[2] - 1]} ${m[1]}` : t;
+};
+
+function padan(k, kata) {
+  const teks = biasa([k.kod, k.kod.replace(/^P0*/, 'P'), k.negeri, k.kawasan, k.mp, k.cari].join(' '));
+  return kata.every(x => teks.includes(x));
+}
+
+function lukis() {
+  const dah = kerusi.filter(k => k.dihantar).length, baki = kerusi.length - dah;
+  $('bil').textContent = dah;
+  $('baki').textContent = baki ? `${baki} lagi belum dihantar` : 'Semua surat telah dihantar';
+  $('bar').style.width = `${dah / kerusi.length * 100}%`;
+  const boleh = !!simpanan.get();
+  $('masuk').hidden = boleh; $('sedangUrus').hidden = !boleh;
+
+  const kata = biasa($('cari').value).split(' ').filter(Boolean);
+  $('padamCari').hidden = !$('cari').value;
+  const tapis = document.querySelector('[name=tapis]:checked').value;
+  const ada = kerusi.filter(k => padan(k, kata) && (tapis === 'semua' || k.dihantar === (tapis === 'dihantar')));
+  $('hasil').textContent = !ada.length ? 'Tiada dalam senarai. Semak ejaan, atau pilih "Semua".'
+    : kata.length ? `${ada.length} dijumpai` : 'Tekan nama negeri untuk melihat senarai.';
+
+  const kumpulan = new Map();
+  for (const k of ada) kumpulan.set(k.negeri, [...(kumpulan.get(k.negeri) || []), k]);
+  $('senarai').replaceChildren(...[...kumpulan].map(([negeri, isi]) => {
+    const d = el('details'), s = el('summary'), u = el('ul');
+    const semua = kerusi.filter(k => k.negeri === negeri), n = semua.filter(k => k.dihantar).length;
+    const kira = el('span', 'kira', `${n} / ${semua.length}`);
+    kira.setAttribute('aria-label', `${n} daripada ${semua.length} telah dihantar`);
+    s.append(el('span', 'negeri', negeri.replace('Wilayah Persekutuan ', 'W.P. ')), kira);
+    d.append(s, u);
+    const isikan = () => { if (!u.childElementCount) u.append(...isi.map(k => baris(k, boleh))); };
+    d.open = kata.length > 0 || terbuka.has(negeri);
+    if (d.open) isikan();
+    d.addEventListener('toggle', () => {
+      if (d.open) isikan();
+      if (!kata.length) d.open ? terbuka.add(negeri) : terbuka.delete(negeri);
+    });
+    return d;
+  }));
+}
+
+function baris(k, boleh) {
+  const li = el('li', 'kerusi'); li.id = k.kod;
+  li.append(el('p', 'kawasan', `${k.kod} ${k.kawasan}`), el('p', '', k.mp));
+  li.append(el('p', k.dihantar ? 'status dah' : 'status', k.dihantar ? '✓ Telah dihantar' : 'Belum dihantar'));
+  if (k.dihantar) {
+    li.append(el('p', 'butir', !k.oleh && !k.tarikh ? 'Penghantar dan tarikh: tiada rekod'
+      : `Oleh ${k.oleh || '(tiada rekod)'}, ${k.tarikh ? tarikhBiasa(k.tarikh) : 'tarikh tiada rekod'}`));
+  }
+  if (boleh) {
+    const b = el('button', k.dihantar ? 'butang' : 'butang utama', k.dihantar ? 'Ubah' : 'Tandakan dihantar');
+    b.setAttribute('aria-label', `${b.textContent}: ${k.kawasan}`);
+    b.addEventListener('click', () => bukaSurat(k));
+    li.append(b);
+  }
+  return li;
+}
+
+function bukaSurat(k) {
+  pilihan = k;
+  $('borangSurat').hidden = false; $('sahkan').hidden = true;
+  $('tajukSurat').textContent = `${k.kod} ${k.kawasan}`;
+  $('mpSurat').textContent = k.mp;
+  $('oleh').value = k.dihantar ? k.oleh : NAMA_BIASA;
+  $('oleh').placeholder = k.dihantar ? 'Tiada rekod' : '';
+  $('tarikh').max = hariIni; $('tarikh').value = k.dihantar ? k.tarikh : hariIni;
+  $('simpan').textContent = k.dihantar ? 'Simpan' : 'Tandakan dihantar';
+  $('buang').hidden = !k.dihantar;
+  $('ralatSurat').textContent = $('ralatBuang').textContent = '';
+  const bil = new Map([[NAMA_BIASA, 1]]);
+  for (const x of kerusi) if (x.oleh) bil.set(x.oleh, (bil.get(x.oleh) || 0) + 1);
+  $('labelNama').hidden = $('namaDulu').hidden = bil.size < 2;
+  $('namaDulu').replaceChildren(...[...bil].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n]) => {
+    const b = el('button', 'butang', n); b.type = 'button';
+    b.addEventListener('click', () => { $('oleh').value = n; });
+    return b;
+  }));
+  $('dialogSurat').showModal();
+}
+
+async function hantar(badan, butang, tempatRalat, teksSiap) {
+  const asal = butang.textContent, semuaButang = [...$('dialogSurat').querySelectorAll('button')];
+  tempatRalat.textContent = '';
+  semuaButang.forEach(b => { b.disabled = true; }); butang.textContent = 'Sedang menyimpan…';
+  const j = await panggil({ ...badan, pin: simpanan.get(), kod: pilihan.kod });
+  semuaButang.forEach(b => { b.disabled = false; }); butang.textContent = asal;
+  if (!j.ok) {
+    if (j.ralat === 'pin') {
+      simpanan.buang(); $('dialogSurat').close(); lukis(); bukaPin('PIN telah ditukar. Masukkan PIN baharu, kemudian tandakan semula.');
+      return;
+    }
+    tempatRalat.textContent = RALAT[j.ralat] || RALAT.ralat;
+    tempatRalat.scrollIntoView({ block: 'center' });
+    return;
+  }
+  muatan++; // abaikan muatan lama yang masih berjalan
+  kerusi = kerusi.map(k => k.kod === j.kerusi.kod ? j.kerusi : k);
+  $('dialogSurat').close(); lukis();
+  document.querySelector(`#${j.kerusi.kod} button`)?.focus({ preventScroll: true });
+  maklum(`${j.kerusi.kod} ${j.kerusi.kawasan} ${teksSiap}`);
+}
+
+let masaMaklum;
+function maklum(t) {
+  $('makluman').textContent = t; clearTimeout(masaMaklum);
+  masaMaklum = setTimeout(() => { $('makluman').textContent = ''; }, 8000);
+}
+
+function bukaPin(mesej = '') {
+  $('pin').value = ''; $('ralatPin').textContent = mesej; $('dialogPin').showModal(); $('pin').focus();
+}
+
+$('borangPin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = e.submitter || $('borangPin').querySelector('[type=submit]'), pin = $('pin').value.trim();
+  b.disabled = true; b.textContent = 'Sedang menyemak…'; $('ralatPin').textContent = '';
+  const j = await panggil({ tindakan: 'semak', pin });
+  b.disabled = false; b.textContent = 'Masuk';
+  if (!j.ok) {
+    $('ralatPin').textContent = j.ralat === 'pin' || j.ralat === 'pin_banyak' ? RALAT[j.ralat] : RALAT.rangkaian;
+    return;
+  }
+  simpanan.set(pin); $('dialogPin').close(); lukis(); scrollTo(0, 0);
+  maklum('Anda boleh mengemas kini senarai sekarang.');
+});
+$('borangSurat').addEventListener('submit', e => {
+  e.preventDefault();
+  hantar({ tindakan: 'tanda', oleh: $('oleh').value, tarikh: $('tarikh').value }, $('simpan'), $('ralatSurat'),
+    pilihan.dihantar ? 'telah disimpan.' : 'telah ditandakan dihantar.');
+});
+$('buang').addEventListener('click', () => {
+  $('borangSurat').hidden = true; $('sahkan').hidden = false;
+  $('tajukSahkan').textContent = `Tukar ${pilihan.kod} ${pilihan.kawasan} kepada belum hantar?`;
+  $('tajukSahkan').focus();
+});
+$('takBuang').addEventListener('click', () => { $('sahkan').hidden = true; $('borangSurat').hidden = false; });
+$('yaBuang').addEventListener('click', () =>
+  hantar({ tindakan: 'buang' }, $('yaBuang'), $('ralatBuang'), 'ditukar kepada belum hantar.'));
+document.querySelectorAll('[data-tutup]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+$('dialogSurat').addEventListener('cancel', e => { if ($('simpan').disabled) e.preventDefault(); });
+$('masuk').addEventListener('click', () => bukaPin());
+$('makluman').addEventListener('click', () => { $('makluman').textContent = ''; });
+$('keluar').addEventListener('click', () => { simpanan.buang(); lukis(); });
+$('cari').addEventListener('input', lukis);
+$('padamCari').addEventListener('click', () => { $('cari').value = ''; lukis(); $('cari').focus(); });
+document.querySelectorAll('[name=tapis]').forEach(r => r.addEventListener('change', lukis));
+$('cubaLagi').addEventListener('click', () => muat());
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && kerusi.length && !document.querySelector('dialog[open]')) muat(true);
+});
+muat();

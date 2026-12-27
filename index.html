@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surat RCI kepada 222 Ahli Parlimen</title>
+<meta name="description" content="Semak surat mana yang telah dihantar.">
+<meta property="og:title" content="Surat RCI kepada 222 Ahli Parlimen">
+<meta property="og:description" content="Semak surat mana yang telah dihantar.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12305A">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="kepala">
+  <div class="lebar">
+    <h1>Surat RCI kepada Ahli Parlimen</h1>
+    <div id="kemajuan" hidden>
+      <p class="jumlah"><strong id="bil"></strong> daripada 222 surat telah dihantar</p>
+      <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+      <p id="baki"></p>
+    </div>
+  </div>
+</header>
+
+<main class="lebar">
+  <div id="keadaan" class="keadaan" role="status">Sedang membuka senarai…</div>
+  <button id="cubaLagi" class="butang utama" hidden>Cuba lagi</button>
+
+  <div id="isi" hidden>
+    <label for="cari" class="label">Cari nama MP atau kawasan</label>
+    <div class="kotakCari">
+      <input id="cari" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <button id="padamCari" class="butang" hidden>Padam</button>
+    </div>
+    <fieldset class="tapis">
+      <legend class="label">Tunjukkan</legend>
+      <label><input type="radio" name="tapis" value="semua" checked><span>Semua</span></label>
+      <label><input type="radio" name="tapis" value="belum"><span>Belum</span></label>
+      <label><input type="radio" name="tapis" value="dihantar"><span>Dihantar</span></label>
+    </fieldset>
+    <p id="hasil" class="hasil" role="status"></p>
+    <div id="senarai"></div>
+    <section class="urus">
+      <button id="masuk" class="butang">Kemas kini senarai (perlu PIN)</button>
+      <div id="sedangUrus" hidden>
+        <p>Telefon ini boleh mengemas kini senarai.</p>
+        <button id="keluar" class="butang">Tamat kemas kini di telefon ini</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="makluman" class="makluman" role="status"></div>
+
+<dialog id="dialogPin" aria-labelledby="tajukPin">
+  <form id="borangPin">
+    <h2 id="tajukPin">Masukkan PIN</h2>
+    <label for="pin" class="label">PIN 6 angka</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" required>
+    <p id="ralatPin" class="ralat" role="alert"></p>
+    <button type="submit" class="butang utama">Masuk</button>
+    <button type="button" class="butang" data-tutup>Batal</button>
+  </form>
+</dialog>
+
+<dialog id="dialogSurat" aria-labelledby="tajukSurat">
+  <form id="borangSurat">
+    <h2 id="tajukSurat"></h2>
+    <p id="mpSurat" class="mpBesar"></p>
+    <label for="oleh" class="label">Dihantar oleh</label>
+    <input id="oleh" type="text" maxlength="60" autocomplete="off">
+    <p id="labelNama" class="labelNama">Atau tekan nama:</p>
+    <div id="namaDulu" class="namaDulu" role="group" aria-labelledby="labelNama"></div>
+    <label for="tarikh" class="label">Tarikh dihantar</label>
+    <input id="tarikh" type="date">
+    <p id="ralatSurat" class="ralat" role="alert"></p>
+    <button type="submit" id="simpan" class="butang utama"></button>
+    <button type="button" class="butang" data-tutup>Batal</button>
+    <button type="button" id="buang" class="butang bahaya">Tukar kepada belum hantar</button>
+  </form>
+  <div id="sahkan" hidden>
+    <h2 id="tajukSahkan" tabindex="-1"></h2>
+    <p>Nama penghantar dan tarikh akan dibuang.</p>
+    <p id="ralatBuang" class="ralat" role="alert"></p>
+    <button type="button" id="yaBuang" class="butang bahaya">Ya, tukar</button>
+    <button type="button" id="takBuang" class="butang">Tidak, kembali</button>
+  </div>
+</dialog>
+
+<noscript><p class="lebar">Sila hidupkan JavaScript untuk membuka senarai ini.</p></noscript>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
