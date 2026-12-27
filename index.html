@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rekod Serahan Dokumen RCI kepada Ahli Parlimen</title>
-<meta name="description" content="Semak surat mana yang telah dihantar.">
-<meta property="og:title" content="Rekod Serahan Dokumen RCI kepada Ahli Parlimen">
-<meta property="og:description" content="Semak surat mana yang telah dihantar.">
+<title>Rekod Serahan Dokumen RCI kepada Ahli Parlimen (AP)</title>
+<meta name="description" content="Semak dokumen yang telah dihantar kepada Ahli Parlimen.">
+<meta property="og:title" content="Rekod Serahan Dokumen RCI kepada Ahli Parlimen (AP)">
+<meta property="og:description" content="Semak dokumen yang telah dihantar kepada Ahli Parlimen.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#12305A">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,9 +16,9 @@
 <body>
 <header class="kepala">
   <div class="lebar">
-    <h1>Rekod Serahan Dokumen RCI kepada Ahli Parlimen</h1>
+    <h1>Rekod Serahan Dokumen RCI kepada Ahli Parlimen (AP)</h1>
     <div id="kemajuan" hidden>
-      <p class="jumlah"><strong id="bil"></strong> daripada 222 surat telah dihantar</p>
+      <p class="jumlah"><strong id="bil"></strong> daripada 222 Ahli Parlimen telah dihantar dokumen</p>
       <div class="bar" aria-hidden="true"><span id="bar"></span></div>
       <p id="baki"></p>
     </div>
@@ -26,20 +26,31 @@
 </header>
 
 <main class="lebar">
+  <details class="dokumen">
+    <summary><span class="negeri">Dokumen untuk dicetak</span></summary>
+    <p>Tiga dokumen mohon RCI untuk serahan kepada Ahli Parlimen (AP). Sila cetak dan isi butiran penghantar dan AP sebelum diserahkan.</p>
+    <ul>
+      <li><a class="fail" href="dokumen/1-surat-iringan.pdf" target="_blank" rel="noopener"><strong>1. Surat iringan</strong> <span>1 muka surat</span></a></li>
+      <li><a class="fail" href="dokumen/2-ringkasan-memorandum.pdf" target="_blank" rel="noopener"><strong>2. Ringkasan memorandum</strong> <span>2 muka surat</span></a></li>
+      <li><a class="fail" href="dokumen/3-surat-permohonan.pdf" target="_blank" rel="noopener"><strong>3. Surat permohonan RCI</strong> <span>22 muka surat</span></a></li>
+    </ul>
+  </details>
   <div id="keadaan" class="keadaan" role="status">Sedang membuka senarai…</div>
   <button id="cubaLagi" class="butang utama" hidden>Cuba lagi</button>
 
   <div id="isi" hidden>
-    <label for="cari" class="label">Cari nama MP atau kawasan Parlimen</label>
+    <label for="cari" class="label">Cari nama AP atau kawasan Parlimen</label>
     <div class="kotakCari">
       <input id="cari" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
       <button id="padamCari" class="butang" hidden>Padam</button>
     </div>
     <fieldset class="tapis">
       <legend class="label">Tunjukkan</legend>
+      <div class="pilihan">
       <label><input type="radio" name="tapis" value="semua" checked><span>Semua</span></label>
       <label><input type="radio" name="tapis" value="belum"><span>Belum</span></label>
       <label><input type="radio" name="tapis" value="dihantar"><span>Dihantar</span></label>
+      </div>
     </fieldset>
     <p id="hasil" class="hasil" role="status"></p>
     <div id="senarai"></div>

@@ -70,7 +70,7 @@ function padan(k, kata) {
 function lukis() {
   const dah = kerusi.filter(k => k.dihantar).length, baki = kerusi.length - dah;
   $('bil').textContent = dah;
-  $('baki').textContent = baki ? `${baki} lagi belum dihantar` : 'Semua surat telah dihantar';
+  $('baki').textContent = baki ? `${baki} lagi belum dihantar` : 'Semua dokumen telah dihantar';
   $('bar').style.width = `${dah / kerusi.length * 100}%`;
   const boleh = !!simpanan.get();
   $('masuk').hidden = boleh; $('sedangUrus').hidden = !boleh;
