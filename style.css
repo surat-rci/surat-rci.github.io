@@ -69,6 +69,9 @@ ul { list-style: none; margin: 0; padding: 0; }
 .status.dah { padding: .1rem .6rem; color: #fff; background: var(--hijau); border-radius: .3rem; }
 .butir { margin-top: .4rem; }
 
+.jumlahBawah { display: flex; align-items: center; gap: .7rem; min-height: 3.4rem; padding: .5rem .8rem; color: #fff; background: var(--laut); border-radius: .5rem; }
+.jumlahBawah .kira { font-weight: 700; font-size: 1.1rem; }
+
 .dokumen { margin: 1.2rem 0 0; }
 .dokumen p { margin: .8rem 0; }
 .fail { display: block; min-height: 3.2rem; margin-top: .6rem; padding: .6rem .8rem; color: var(--laut); border: 2px solid var(--laut); border-radius: .5rem; text-decoration: none; touch-action: manipulation; }

@@ -67,6 +67,20 @@ function padan(k, kata) {
   return kata.every(x => teks.includes(x));
 }
 
+// Semua: number of seats. Belum: not sent / seats. Dihantar: sent / seats.
+function kiraan(senarai, tapis) {
+  const n = senarai.length, dah = senarai.filter(k => k.dihantar).length;
+  if (tapis === 'semua') return [`${n}`, `${n} kawasan`];
+  return tapis === 'belum' ? [`${n - dah} / ${n}`, `${n - dah} daripada ${n} belum dihantar`]
+    : [`${dah} / ${n}`, `${dah} daripada ${n} telah dihantar`];
+}
+
+function elKira(senarai, tapis) {
+  const [teks, sebut] = kiraan(senarai, tapis), e = el('span', 'kira', teks);
+  e.setAttribute('role', 'img'); e.setAttribute('aria-label', sebut);
+  return e;
+}
+
 function lukis() {
   const dah = kerusi.filter(k => k.dihantar).length, baki = kerusi.length - dah;
   $('bil').textContent = dah;
@@ -86,10 +100,7 @@ function lukis() {
   for (const k of ada) kumpulan.set(k.negeri, [...(kumpulan.get(k.negeri) || []), k]);
   $('senarai').replaceChildren(...[...kumpulan].map(([negeri, isi]) => {
     const d = el('details'), s = el('summary'), u = el('ul');
-    const semua = kerusi.filter(k => k.negeri === negeri), n = semua.filter(k => k.dihantar).length;
-    const kira = el('span', 'kira', `${n} / ${semua.length}`);
-    kira.setAttribute('aria-label', `${n} daripada ${semua.length} telah dihantar`);
-    s.append(el('span', 'negeri', negeri.replace('Wilayah Persekutuan ', 'W.P. ')), kira);
+    s.append(el('span', 'negeri', negeri.replace('Wilayah Persekutuan ', 'W.P. ')), elKira(kerusi.filter(k => k.negeri === negeri), tapis));
     d.append(s, u);
     const isikan = () => { if (!u.childElementCount) u.append(...isi.map(k => baris(k, boleh))); };
     d.open = kata.length > 0 || terbuka.has(negeri);
@@ -100,6 +111,11 @@ function lukis() {
     });
     return d;
   }));
+  if (ada.length && !kata.length) {
+    const j = el('p', 'jumlahBawah');
+    j.append(el('span', 'negeri', 'Jumlah'), elKira(kerusi, tapis));
+    $('senarai').append(j);
+  }
 }
 
 function baris(k, boleh) {
