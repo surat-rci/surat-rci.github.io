@@ -7,11 +7,12 @@ const RALAT = {
   pin: 'PIN tidak betul. Cuba lagi.',
   pin_banyak: 'Terlalu banyak PIN yang salah. Tunggu 10 minit, kemudian cuba lagi.',
   data: 'Belum disimpan. Semak nama dan tarikh. Tarikh tidak boleh selepas hari ini.',
+  berubah: 'Rekod kawasan ini telah berubah. Semak rekod terkini dahulu.',
   sibuk: 'Belum disimpan. Tekan butang sekali lagi.',
   ralat: 'Belum disimpan. Tekan butang sekali lagi.',
   rangkaian: 'Tidak dapat disahkan. Periksa internet, kemudian tekan butang sekali lagi.',
 };
-let kerusi = [], hariIni = '', pilihan = null, muatan = 0;
+let kerusi = [], hariIni = '', pilihan = null, nombor = 0, muatan = 0; // nombor: serahan yang sedang diubah
 const terbuka = new Set();
 const simpanan = {
   get() { try { return localStorage.getItem(KUNCI_PIN) || this.sementara; } catch { return this.sementara; } },
@@ -51,11 +52,13 @@ async function muat(senyap) {
     $('cubaLagi').hidden = false;
     return;
   }
-  kerusi = j.kerusi; hariIni = j.hariIni;
+  kerusi = j.kerusi.map(lengkap); hariIni = j.hariIni;
   $('keadaan').textContent = ''; $('isi').hidden = false; $('kemajuan').hidden = false;
   lukis();
 }
 
+// Skrip lama hanya memberi satu nama dan satu tarikh.
+const lengkap = k => k.serahan ? k : { ...k, serahan: k.dihantar ? [{ oleh: k.oleh, tarikh: k.tarikh }] : [] };
 const biasa = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const tarikhBiasa = t => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
@@ -123,32 +126,37 @@ function baris(k, boleh) {
   const li = el('li', 'kerusi'); li.id = k.kod;
   li.append(el('p', 'kawasan', `${k.kod} ${k.kawasan}`), el('p', '', k.mp));
   li.append(el('p', k.dihantar ? 'status dah' : 'status', k.dihantar ? '✓ Telah dihantar' : 'Belum dihantar'));
-  if (k.dihantar) {
-    li.append(el('p', 'butir', !k.oleh && !k.tarikh ? 'Penghantar dan tarikh: tiada rekod'
-      : `Oleh ${k.oleh || '(tiada rekod)'}, ${k.tarikh ? tarikhBiasa(k.tarikh) : 'tarikh tiada rekod'}`));
-  }
-  if (boleh) {
-    const b = el('button', k.dihantar ? 'butang' : 'butang utama', k.dihantar ? 'Ubah' : 'Tandakan dihantar');
-    b.setAttribute('aria-label', `${b.textContent}: ${k.kawasan}`);
-    b.addEventListener('click', () => bukaSurat(k));
+  const banyak = k.serahan.length > 1;
+  const butang = (kelas, teks, i) => {
+    const b = el('button', kelas, teks);
+    b.setAttribute('aria-label', `${teks}: ${k.kawasan}`);
+    b.addEventListener('click', () => bukaSurat(k, i));
     li.append(b);
-  }
+  };
+  k.serahan.forEach((s, i) => {
+    li.append(el('p', 'butir', (banyak ? `Serahan ${i + 1}: ` : '') + (!s.oleh && !s.tarikh ? 'Penghantar dan tarikh: tiada rekod'
+      : `Oleh ${s.oleh || '(tiada rekod)'}, ${s.tarikh ? tarikhBiasa(s.tarikh) : 'tarikh tiada rekod'}`)));
+    if (boleh) butang('butang', banyak ? `Ubah serahan ${i + 1}` : 'Ubah', i);
+  });
+  if (boleh && k.serahan.length < 10) butang(k.dihantar ? 'butang' : 'butang utama', k.dihantar ? 'Tambah serahan lagi' : 'Tandakan dihantar', k.serahan.length);
   return li;
 }
 
-function bukaSurat(k) {
-  pilihan = k;
+function bukaSurat(k, i) {
+  pilihan = k; nombor = i;
+  const s = k.serahan[i], tambah = !s && i > 0, banyak = k.serahan.length > 1;
   $('borangSurat').hidden = false; $('sahkan').hidden = true;
   $('tajukSurat').textContent = `${k.kod} ${k.kawasan}`;
   $('mpSurat').textContent = k.mp;
-  $('oleh').value = k.dihantar ? k.oleh : NAMA_BIASA;
-  $('oleh').placeholder = k.dihantar ? 'Tiada rekod' : '';
-  $('tarikh').max = hariIni; $('tarikh').value = k.dihantar ? k.tarikh : hariIni;
-  $('simpan').textContent = k.dihantar ? 'Simpan' : 'Tandakan dihantar';
-  $('buang').hidden = !k.dihantar;
+  $('nomborSurat').hidden = !tambah && !banyak; $('nomborSurat').textContent = tambah ? `Tambah serahan ${i + 1}` : `Serahan ${i + 1}`;
+  $('oleh').value = s ? s.oleh : tambah ? '' : NAMA_BIASA;
+  $('oleh').placeholder = s ? 'Tiada rekod' : ''; $('oleh').required = tambah;
+  $('tarikh').max = hariIni; $('tarikh').value = s ? s.tarikh : hariIni;
+  $('simpan').textContent = s ? 'Simpan' : tambah ? 'Tambah serahan' : 'Tandakan dihantar';
+  $('buang').hidden = !s; $('buang').textContent = banyak ? 'Buang serahan ini' : 'Tukar kepada belum hantar';
   $('ralatSurat').textContent = $('ralatBuang').textContent = '';
   const bil = new Map([[NAMA_BIASA, 1]]);
-  for (const x of kerusi) if (x.oleh) bil.set(x.oleh, (bil.get(x.oleh) || 0) + 1);
+  for (const { oleh } of kerusi.flatMap(x => x.serahan)) if (oleh) bil.set(oleh, (bil.get(oleh) || 0) + 1);
   $('labelNama').hidden = $('namaDulu').hidden = bil.size < 2;
   $('namaDulu').replaceChildren(...[...bil].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n]) => {
     const b = el('button', 'butang', n); b.type = 'button';
@@ -158,26 +166,34 @@ function bukaSurat(k) {
   $('dialogSurat').showModal();
 }
 
-async function hantar(badan, butang, tempatRalat, teksSiap) {
+async function hantar(serahan, butang, tempatRalat, teksSiap) {
   const asal = butang.textContent, semuaButang = [...$('dialogSurat').querySelectorAll('button')];
   tempatRalat.textContent = '';
   semuaButang.forEach(b => { b.disabled = true; }); butang.textContent = 'Sedang menyimpan…';
-  const j = await panggil({ ...badan, pin: simpanan.get(), kod: pilihan.kod });
+  const j = await panggil({ tindakan: 'simpan', asal: pilihan.serahan, serahan, pin: simpanan.get(), kod: pilihan.kod });
   semuaButang.forEach(b => { b.disabled = false; }); butang.textContent = asal;
   if (!j.ok) {
     if (j.ralat === 'pin') {
       simpanan.buang(); $('dialogSurat').close(); lukis(); bukaPin('PIN telah ditukar. Masukkan PIN baharu, kemudian tandakan semula.');
       return;
     }
+    if (j.ralat === 'berubah') {
+      gantiKerusi(j.kerusi); $('dialogSurat').close(); maklum(RALAT.berubah);
+      return;
+    }
     tempatRalat.textContent = RALAT[j.ralat] || RALAT.ralat;
     tempatRalat.scrollIntoView({ block: 'center' });
     return;
   }
-  muatan++; // abaikan muatan lama yang masih berjalan
-  kerusi = kerusi.map(k => k.kod === j.kerusi.kod ? j.kerusi : k);
-  $('dialogSurat').close(); lukis();
+  gantiKerusi(j.kerusi); $('dialogSurat').close();
   document.querySelector(`#${j.kerusi.kod} button`)?.focus({ preventScroll: true });
   maklum(`${j.kerusi.kod} ${j.kerusi.kawasan} ${teksSiap}`);
+}
+
+function gantiKerusi(baharu) {
+  muatan++; // abaikan muatan lama yang masih berjalan
+  kerusi = kerusi.map(k => k.kod === baharu.kod ? lengkap(baharu) : k);
+  lukis();
 }
 
 let masaMaklum;
@@ -205,17 +221,23 @@ $('borangPin').addEventListener('submit', async e => {
 });
 $('borangSurat').addEventListener('submit', e => {
   e.preventDefault();
-  hantar({ tindakan: 'tanda', oleh: $('oleh').value, tarikh: $('tarikh').value }, $('simpan'), $('ralatSurat'),
-    pilihan.dihantar ? 'telah disimpan.' : 'telah ditandakan dihantar.');
+  if ($('oleh').required && !$('oleh').value.trim()) { $('ralatSurat').textContent = 'Isi nama penghantar.'; return; }
+  const senarai = [...pilihan.serahan];
+  senarai[nombor] = { oleh: $('oleh').value, tarikh: $('tarikh').value };
+  hantar(senarai, $('simpan'), $('ralatSurat'), pilihan.dihantar ? 'telah disimpan.' : 'telah ditandakan dihantar.');
 });
 $('buang').addEventListener('click', () => {
   $('borangSurat').hidden = true; $('sahkan').hidden = false;
-  $('tajukSahkan').textContent = `Tukar ${pilihan.kod} ${pilihan.kawasan} kepada belum hantar?`;
+  const banyak = pilihan.serahan.length > 1, { oleh } = pilihan.serahan[nombor];
+  $('tajukSahkan').textContent = banyak ? `Buang serahan ${nombor + 1}${oleh ? ` oleh ${oleh}` : ''}?` : `Tukar ${pilihan.kod} ${pilihan.kawasan} kepada belum hantar?`;
+  $('huraiSahkan').textContent = banyak ? 'Serahan lain untuk kawasan ini akan kekal.' : 'Nama penghantar dan tarikh akan dibuang.';
+  $('yaBuang').textContent = banyak ? 'Ya, buang' : 'Ya, tukar';
   $('tajukSahkan').focus();
 });
 $('takBuang').addEventListener('click', () => { $('sahkan').hidden = true; $('borangSurat').hidden = false; });
 $('yaBuang').addEventListener('click', () =>
-  hantar({ tindakan: 'buang' }, $('yaBuang'), $('ralatBuang'), 'ditukar kepada belum hantar.'));
+  hantar(pilihan.serahan.filter((_, i) => i !== nombor), $('yaBuang'), $('ralatBuang'),
+    pilihan.serahan.length > 1 ? 'telah dikemas kini. Satu serahan dibuang.' : 'ditukar kepada belum hantar.'));
 document.querySelectorAll('[data-tutup]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 $('dialogSurat').addEventListener('cancel', e => { if ($('simpan').disabled) e.preventDefault(); });
 $('masuk').addEventListener('click', () => bukaPin());

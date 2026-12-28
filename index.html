@@ -27,6 +27,16 @@
 
 <main class="lebar">
   <details class="dokumen">
+    <summary><span class="negeri">Langkah-langkah untuk serahan dokumen mohon RCI kepada AP</span></summary>
+    <ol class="langkah">
+      <li>Cetak 3 dokumen di bawah.</li>
+      <li>Di surat iringan PPPM, isi nama dan kawasan AP.</li>
+      <li>Di dokumen 22 muka surat, isi nama dan kawasan AP di muka surat pertama, dan isi butiran penghantar di muka surat 6.</li>
+      <li>Apabila serahan dibuat, dapatkan cop diterima.</li>
+      <li>Ambil foto semasa serahan dan WhatsApp kepada Lt Kdr Rafique (B), <a href="https://wa.me/60126350327" target="_blank" rel="noopener">012-635 0327</a>.</li>
+    </ol>
+  </details>
+  <details class="dokumen">
     <summary><span class="negeri">Dokumen untuk dicetak</span></summary>
     <p>Tiga dokumen mohon RCI untuk serahan kepada Ahli Parlimen (AP). Sila cetak dan isi butiran penghantar dan AP sebelum diserahkan.</p>
     <ul>
@@ -87,6 +97,7 @@
   <form id="borangSurat">
     <h2 id="tajukSurat"></h2>
     <p id="mpSurat" class="mpBesar"></p>
+    <p id="nomborSurat" class="nomborSurat" hidden></p>
     <label for="oleh" class="label">Dihantar oleh</label>
     <input id="oleh" type="text" maxlength="60" autocomplete="off">
     <p id="labelNama" class="labelNama">Atau tekan nama:</p>
@@ -100,7 +111,7 @@
   </form>
   <div id="sahkan" hidden>
     <h2 id="tajukSahkan" tabindex="-1"></h2>
-    <p>Nama penghantar dan tarikh akan dibuang.</p>
+    <p id="huraiSahkan"></p>
     <p id="ralatBuang" class="ralat" role="alert"></p>
     <button type="button" id="yaBuang" class="butang bahaya">Ya, tukar</button>
     <button type="button" id="takBuang" class="butang">Tidak, kembali</button>

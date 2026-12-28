@@ -78,7 +78,11 @@ ul { list-style: none; margin: 0; padding: 0; }
 .fail strong { display: block; text-decoration: underline; text-underline-offset: .2em; }
 
 select { display: block; width: 100%; min-height: 3rem; padding: .5rem .8rem; font: inherit; font-size: 1.1rem; color: inherit; background: #fff; border: 2px solid var(--garis); border-radius: .5rem; }
-#cetakStatus { margin-top: .5rem; }
+.dokumen + .dokumen { margin-top: .5rem; }
+.langkah { margin: .8rem 0; padding-left: 1.6rem; }
+.langkah li { margin-bottom: .7rem; padding-left: .2rem; }
+.langkah li::marker { font-weight: 700; }
+.langkah a { display: inline-block; color: var(--laut); font-weight: 700; white-space: nowrap; }
 #cetakan { display: none; }
 
 .urus { margin: 2rem 0 3rem; padding-top: 1rem; border-top: 2px solid #C5D0DF; }
@@ -87,6 +91,7 @@ dialog { width: min(36rem, 100vw); max-width: 100vw; max-height: 100dvh; margin:
 dialog::backdrop { background: rgb(16 35 59 / .75); }
 dialog h2 { font-size: 1.4rem; line-height: 1.2; }
 .mpBesar { margin-top: .3rem; }
+.nomborSurat { margin-top: .6rem; font-weight: 700; }
 .labelNama { margin-top: .6rem; }
 .namaDulu { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 .namaDulu .butang { width: auto; margin: 0; font-weight: 400; }
@@ -118,6 +123,7 @@ dialog h2 { font-size: 1.4rem; line-height: 1.2; }
   .penuh th:nth-child(4) { width: 16%; }
   .penuh th:nth-child(5) { width: 19%; }
   .penuh td:nth-child(4) { white-space: nowrap; }
+  .penuh td:nth-child(5) { white-space: pre-line; }
   .ringkas th:first-child { width: 43%; }
   .jumlahCetak { font-weight: 700; }
 }

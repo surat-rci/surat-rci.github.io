@@ -14,6 +14,12 @@ function susunCetak(kerusi, negeri) {
   return { tajuk: negeri || 'Seluruh negara', kumpulan: senarai, semua: jumlah(g => g.isi.length), dah: jumlah(g => g.dah), belum: jumlah(g => g.belum) };
 }
 
+// One line per delivery. Numbered only when a seat has more than one.
+function teksSerahan(serahan, tarikh) {
+  return serahan.map((s, i) => (serahan.length > 1 ? `${i + 1}. ` : '') + (!s.oleh && !s.tarikh ? 'Tiada rekod'
+    : `${s.oleh || 'Tiada nama'}, ${s.tarikh ? tarikh(s.tarikh) : 'tiada tarikh'}`)).join('\n');
+}
+
 function jadualCetak(kelas, kepala, baris) {
   const t = el('table', kelas), h = el('thead'), b = el('tbody'), r = el('tr');
   r.append(...kepala.map(x => { const e = el('th', '', x); e.scope = 'col'; return e; })); h.append(r);
@@ -43,7 +49,7 @@ function lukisCetak(kerusi, hariIni) {
     if (s.kumpulan.length > 1) isi.push(el('h3', '', `${g.nama}: ${g.dah} / ${g.isi.length} telah dihantar`));
     isi.push(jadualCetak('penuh', ['Kod', 'Kawasan', 'Ahli Parlimen', 'Status', 'Penghantar dan tarikh'], g.isi.map(k => [
       k.kod, k.kawasan, k.mp, k.dihantar ? '✓ Dihantar' : 'Belum',
-      !k.dihantar ? '' : !k.oleh && !k.tarikh ? 'Tiada rekod' : `${k.oleh || 'Tiada nama'}, ${k.tarikh ? tarikhBiasa(k.tarikh) : 'tiada tarikh'}`,
+      teksSerahan(k.serahan, tarikhBiasa),
     ])));
   }
   $('cetakan').replaceChildren(...isi);
