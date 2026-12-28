@@ -35,6 +35,12 @@
       <li><a class="fail" href="dokumen/3-surat-permohonan.pdf" target="_blank" rel="noopener"><strong>3. Surat permohonan RCI</strong> <span>22 muka surat</span></a></li>
     </ul>
   </details>
+  <details class="dokumen" id="cetakStatus" hidden>
+    <summary><span class="negeri">Cetak status serahan</span></summary>
+    <label for="pilihCetak" class="label">Pilih seluruh negara atau satu negeri</label>
+    <select id="pilihCetak"></select>
+    <button id="cetak" class="butang utama">Cetak</button>
+  </details>
   <div id="keadaan" class="keadaan" role="status">Sedang membuka senarai…</div>
   <button id="cubaLagi" class="butang utama" hidden>Cuba lagi</button>
 
@@ -101,8 +107,11 @@
   </div>
 </dialog>
 
+<div id="cetakan"></div>
+
 <noscript><p class="lebar">Sila hidupkan JavaScript untuk membuka senarai ini.</p></noscript>
 <script src="config.js"></script>
+<script src="cetak.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

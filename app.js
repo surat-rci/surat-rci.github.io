@@ -116,6 +116,7 @@ function lukis() {
     j.append(el('span', 'negeri', 'Jumlah'), elKira(kerusi, tapis));
     $('senarai').append(j);
   }
+  window.lukisCetak?.(kerusi, hariIni);
 }
 
 function baris(k, boleh) {
@@ -223,6 +224,8 @@ $('keluar').addEventListener('click', () => { simpanan.buang(); lukis(); });
 $('cari').addEventListener('input', lukis);
 $('padamCari').addEventListener('click', () => { $('cari').value = ''; lukis(); $('cari').focus(); });
 document.querySelectorAll('[name=tapis]').forEach(r => r.addEventListener('change', lukis));
+$('pilihCetak')?.addEventListener('change', () => lukisCetak(kerusi, hariIni));
+$('cetak')?.addEventListener('click', () => window.print());
 $('cubaLagi').addEventListener('click', () => muat());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && kerusi.length && !document.querySelector('dialog[open]')) muat(true);
