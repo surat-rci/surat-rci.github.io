@@ -7,11 +7,19 @@
 <meta name="description" content="Semak dokumen yang telah dihantar kepada Ahli Parlimen.">
 <meta property="og:title" content="Rekod Serahan Dokumen RCI kepada Ahli Parlimen (AP)">
 <meta property="og:description" content="Semak dokumen yang telah dihantar kepada Ahli Parlimen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://surat-rci.github.io/">
+<meta property="og:image" content="https://surat-rci.github.io/pratonton.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="apple-mobile-web-app-title" content="Rekod RCI">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#12305A">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=90869374">
 </head>
 <body>
 <header class="kepala">
@@ -21,6 +29,7 @@
       <p class="jumlah"><strong id="bil"></strong> daripada 222 Ahli Parlimen telah dihantar dokumen</p>
       <div class="bar" aria-hidden="true"><span id="bar"></span></div>
       <p id="baki"></p>
+      <p id="terkini" class="terkini"></p>
     </div>
   </div>
 </header>
@@ -33,8 +42,10 @@
       <li>Di surat iringan PPPM, isi nama dan kawasan AP.</li>
       <li>Di dokumen 22 muka surat, isi nama dan kawasan AP di muka surat pertama, dan isi butiran penghantar di muka surat 6.</li>
       <li>Apabila serahan dibuat, dapatkan cop diterima.</li>
-      <li>Ambil foto semasa serahan dan WhatsApp kepada Lt Kdr Rafique (B), <a href="https://wa.me/60126350327" target="_blank" rel="noopener">012-635 0327</a>.</li>
+      <li>Ambil foto semasa serahan dan WhatsApp kepada Lt Kdr Rafique (B), 012-635 0327.</li>
     </ol>
+    <a class="butang utama pautan" href="https://wa.me/60126350327?text=Salam.%20Dokumen%20RCI%20telah%20diserahkan.%0A%0ANama%20AP%3A%20%0AKawasan%3A%20%0ANama%20penghantar%3A%20%0ATarikh%20serahan%3A%20%0A%0AFoto%20serahan%20akan%20dihantar%20selepas%20mesej%20ini." target="_blank" rel="noopener">WhatsApp Lt Kdr Rafique</a>
+    <p>Mesej sudah disediakan. Isi butiran serahan dan hantar. Kemudian hantar foto.</p>
   </details>
   <details class="dokumen">
     <summary><span class="negeri">Dokumen untuk dicetak</span></summary>
@@ -51,11 +62,12 @@
     <select id="pilihCetak"></select>
     <button id="cetak" class="butang utama">Cetak</button>
   </details>
+  <a id="kongsi" class="butang pautan" href="https://wa.me/" target="_blank" rel="noopener" hidden>Kongsi status di WhatsApp</a>
   <div id="keadaan" class="keadaan" role="status">Sedang membuka senarai…</div>
   <button id="cubaLagi" class="butang utama" hidden>Cuba lagi</button>
 
   <div id="isi" hidden>
-    <label for="cari" class="label">Cari nama AP atau kawasan Parlimen</label>
+    <label for="cari" class="label">Cari nama AP, kawasan atau penghantar</label>
     <div class="kotakCari">
       <input id="cari" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
       <button id="padamCari" class="butang" hidden>Padam</button>
@@ -66,6 +78,7 @@
       <label><input type="radio" name="tapis" value="semua" checked><span>Semua</span></label>
       <label><input type="radio" name="tapis" value="belum"><span>Belum</span></label>
       <label><input type="radio" name="tapis" value="dihantar"><span>Dihantar</span></label>
+      <label id="tapisTarikh" hidden><input type="radio" name="tapis" value="tarikh"><span>Tiada tarikh</span></label>
       </div>
     </fieldset>
     <p id="hasil" class="hasil" role="status"></p>
@@ -121,8 +134,9 @@
 <div id="cetakan"></div>
 
 <noscript><p class="lebar">Sila hidupkan JavaScript untuk membuka senarai ini.</p></noscript>
-<script src="config.js"></script>
-<script src="cetak.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=90869374"></script>
+<script src="cari.js?v=90869374"></script>
+<script src="cetak.js?v=90869374"></script>
+<script src="app.js?v=90869374"></script>
 </body>
 </html>

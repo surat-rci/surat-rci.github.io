@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const KUNCI_PIN = 'surat-rci-pin';
+const KUNCI_PIN = 'surat-rci-pin', KUNCI_SENARAI = 'surat-rci-senarai';
+const ALAMAT = 'https://surat-rci.github.io';
 const NAMA_BIASA = 'Rafique'; // nama yang diisi dahulu dalam borang
 const BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
 const RALAT = {
@@ -13,6 +14,7 @@ const RALAT = {
   rangkaian: 'Tidak dapat disahkan. Periksa internet, kemudian tekan butang sekali lagi.',
 };
 let kerusi = [], hariIni = '', pilihan = null, nombor = 0, muatan = 0; // nombor: serahan yang sedang diubah
+let masaSenarai = 0, segar = false; // segar: senarai terkini, bukan yang disimpan di telefon
 const terbuka = new Set();
 const simpanan = {
   get() { try { return localStorage.getItem(KUNCI_PIN) || this.sementara; } catch { return this.sementara; } },
@@ -43,37 +45,70 @@ async function panggil(badan) {
 
 async function muat(senyap) {
   const giliran = ++muatan;
-  if (!senyap) { $('keadaan').textContent = 'Sedang membuka senarai…'; $('cubaLagi').hidden = true; }
+  if (!senyap) {
+    $('keadaan').textContent = kerusi.length ? '' : 'Sedang membuka senarai…'; $('cubaLagi').hidden = true;
+    if (kerusi.length) $('terkini').textContent = 'Menyemak senarai terkini…';
+  }
   const j = await panggil();
   if (giliran !== muatan) return; // ada muatan atau simpanan yang lebih baharu
   if (!j.ok) {
     if (senyap) return;
-    $('keadaan').textContent = 'Senarai tidak dapat dibuka. Periksa internet, kemudian tekan "Cuba lagi".';
+    $('keadaan').textContent = `${kerusi.length ? 'Senarai terkini tidak dapat dibuka. Ini senarai yang disimpan di telefon ini.' : 'Senarai tidak dapat dibuka.'} Periksa internet, kemudian tekan "Cuba lagi".`;
+    if (kerusi.length) tunjukMasa();
     $('cubaLagi').hidden = false;
     return;
   }
-  kerusi = j.kerusi.map(lengkap); hariIni = j.hariIni;
-  $('keadaan').textContent = ''; $('isi').hidden = false; $('kemajuan').hidden = false;
-  lukis();
+  kerusi = j.kerusi.map(lengkap); hariIni = j.hariIni; segar = true;
+  simpanSenarai(); $('keadaan').textContent = ''; $('cubaLagi').hidden = true; tunjuk();
+}
+
+function tunjuk() {
+  $('isi').hidden = $('kemajuan').hidden = $('kongsi').hidden = false;
+  tunjukMasa(); lukis();
+}
+
+function tunjukMasa() {
+  const m = new Date(masaSenarai), j = m.getHours(), hari = new Date(m - m.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $('terkini').textContent = `Terkini: ${tarikhBiasa(hari)}, ${j % 12 || 12}.${String(m.getMinutes()).padStart(2, '0')} ${j < 12 ? 'pagi' : j < 14 ? 'tengah hari' : j < 19 ? 'petang' : 'malam'}`;
+}
+
+// Senarai terakhir disimpan di telefon supaya halaman terus terbuka. Ia tidak boleh diubah sehingga senarai terkini diterima.
+function simpanSenarai() {
+  masaSenarai = Date.now();
+  try { localStorage.setItem(KUNCI_SENARAI, JSON.stringify({ masa: masaSenarai, hariIni, kerusi })); } catch {}
+}
+
+function bukaSimpanan() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KUNCI_SENARAI));
+    if (!s?.masa || !s.kerusi.length || !s.kerusi.every(k => k.kod && Array.isArray(k.serahan))) return;
+    ({ kerusi, hariIni, masa: masaSenarai } = s); tunjuk();
+  } catch { kerusi = []; try { localStorage.removeItem(KUNCI_SENARAI); } catch {} }
 }
 
 // Skrip lama hanya memberi satu nama dan satu tarikh.
 const lengkap = k => k.serahan ? k : { ...k, serahan: k.dihantar ? [{ oleh: k.oleh, tarikh: k.tarikh }] : [] };
-const biasa = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const tarikhBiasa = t => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
   return m ? `${+m[3]} ${BULAN[m[2] - 1]} ${m[1]}` : t;
 };
 
-function padan(k, kata) {
-  const teks = biasa([k.kod, k.kod.replace(/^P0*/, 'P'), k.negeri, k.kawasan, k.mp, k.cari].join(' '));
-  return kata.every(x => teks.includes(x));
-}
+const tiadaTarikh = k => k.serahan.some(s => !s.tarikh);
+const TAPIS = {
+  semua: ['Semua', () => true, ''],
+  belum: ['Belum', k => !k.dihantar, 'Semua dokumen telah dihantar.'],
+  dihantar: ['Dihantar', k => k.dihantar, 'Belum ada dokumen yang dihantar.'],
+  tarikh: ['Tiada tarikh', tiadaTarikh, 'Semua serahan sudah ada tarikh.'],
+};
 
-// Semua: number of seats. Belum: not sent / seats. Dihantar: sent / seats.
+// Semua: number of seats. Belum: not sent / seats. Dihantar: sent / seats. Tarikh: no date / sent.
 function kiraan(senarai, tapis) {
   const n = senarai.length, dah = senarai.filter(k => k.dihantar).length;
   if (tapis === 'semua') return [`${n}`, `${n} kawasan`];
+  if (tapis === 'tarikh') {
+    const t = senarai.filter(tiadaTarikh).length;
+    return [`${t} / ${dah}`, `${t} daripada ${dah} tiada tarikh`];
+  }
   return tapis === 'belum' ? [`${n - dah} / ${n}`, `${n - dah} daripada ${n} belum dihantar`]
     : [`${dah} / ${n}`, `${dah} daripada ${n} telah dihantar`];
 }
@@ -90,14 +125,18 @@ function lukis() {
   $('baki').textContent = baki ? `${baki} lagi belum dihantar` : 'Semua dokumen telah dihantar';
   $('bar').style.width = `${dah / kerusi.length * 100}%`;
   const boleh = !!simpanan.get();
-  $('masuk').hidden = boleh; $('sedangUrus').hidden = !boleh;
+  $('masuk').hidden = boleh; $('sedangUrus').hidden = $('tapisTarikh').hidden = !boleh;
+  if (!boleh && $('tapisTarikh').querySelector('input').checked) document.querySelector('[name=tapis][value=semua]').checked = true;
+  $('kongsi').href = `https://wa.me/?text=${encodeURIComponent(`*Status serahan dokumen RCI kepada Ahli Parlimen*\n${tarikhBiasa(hariIni)}\n\n✅ ${dah} daripada ${kerusi.length} telah dihantar\n${baki ? `⏳ ${baki} belum dihantar\n` : ''}\nSenarai penuh:\n${ALAMAT}`)}`;
 
-  const kata = biasa($('cari').value).split(' ').filter(Boolean);
+  const kata = biasa($('cari').value);
   $('padamCari').hidden = !$('cari').value;
   const tapis = document.querySelector('[name=tapis]:checked').value;
-  const ada = kerusi.filter(k => padan(k, kata) && (tapis === 'semua' || k.dihantar === (tapis === 'dihantar')));
-  $('hasil').textContent = !ada.length ? 'Tiada dalam senarai. Semak ejaan, atau pilih "Semua".'
-    : kata.length ? `${ada.length} dijumpai` : 'Tekan nama negeri untuk melihat senarai.';
+  const [namaTapis, ikut, kosong] = TAPIS[tapis], { ada: jumpa, hampir } = cariKerusi(kerusi, $('cari').value), ada = jumpa.filter(ikut);
+  $('hasil').textContent = !jumpa.length ? 'Tiada dalam senarai. Semak ejaan.'
+    : !ada.length ? (kata ? `${jumpa.length} dijumpai, tetapi bukan dalam "${namaTapis}". Tekan "Semua".` : kosong)
+    : hampir ? `Tiada ejaan yang sama. ${ada.length} yang hampir sama:`
+    : kata ? `${ada.length} dijumpai` : 'Tekan nama negeri untuk melihat senarai.';
 
   const kumpulan = new Map();
   for (const k of ada) kumpulan.set(k.negeri, [...(kumpulan.get(k.negeri) || []), k]);
@@ -105,7 +144,7 @@ function lukis() {
     const d = el('details'), s = el('summary'), u = el('ul');
     s.append(el('span', 'negeri', negeri.replace('Wilayah Persekutuan ', 'W.P. ')), elKira(kerusi.filter(k => k.negeri === negeri), tapis));
     d.append(s, u);
-    const isikan = () => { if (!u.childElementCount) u.append(...isi.map(k => baris(k, boleh))); };
+    const isikan = () => { if (!u.childElementCount) u.append(...isi.map(k => baris(k, boleh && segar))); };
     d.open = kata.length > 0 || terbuka.has(negeri);
     if (d.open) isikan();
     d.addEventListener('toggle', () => {
@@ -199,7 +238,7 @@ async function hantar(serahan, butang, tempatRalat, teksSiap) {
 function gantiKerusi(baharu) {
   muatan++; // abaikan muatan lama yang masih berjalan
   kerusi = kerusi.map(k => k.kod === baharu.kod ? lengkap(baharu) : k);
-  lukis();
+  simpanSenarai(); tunjuk();
 }
 
 let masaMaklum;
@@ -258,4 +297,5 @@ $('cubaLagi').addEventListener('click', () => muat());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && kerusi.length && !document.querySelector('dialog[open]')) muat(true);
 });
+bukaSimpanan();
 muat();

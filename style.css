@@ -44,7 +44,8 @@ input::-webkit-search-cancel-button { display: none; }
 .butang:disabled { cursor: progress; background: #DDE4EE; color: var(--dakwat); border-color: var(--garis); }
 :focus-visible { outline: 4px solid var(--kuning); outline-offset: 0; box-shadow: 0 0 0 7px var(--dakwat); }
 
-.tapis { border: 0; margin: 0; padding: 0; min-width: 0; }
+.terkini { margin-top: .3rem; }
+.tapis { border: 0; margin: 1.1rem 0 0; padding: 0; min-width: 0; }
 .pilihan { display: flex; flex-wrap: wrap; gap: .5rem; padding-top: .35rem; }
 .tapis label { flex: 1 1 auto; position: relative; cursor: pointer; }
 .tapis input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
@@ -87,7 +88,8 @@ select { display: block; width: 100%; min-height: 3rem; padding: .5rem .8rem; fo
 .langkah { margin: .8rem 0; padding-left: 1.6rem; }
 .langkah li { margin-bottom: .7rem; padding-left: .2rem; }
 .langkah li::marker { font-weight: 700; }
-.langkah a { display: inline-block; color: var(--laut); font-weight: 700; white-space: nowrap; }
+.pautan { text-align: center; text-decoration: none; }
+#kongsi { margin-top: .5rem; }
 #cetakan { display: none; }
 
 .urus { margin: 2rem 0 3rem; padding-top: 1rem; border-top: 2px solid #C5D0DF; }
