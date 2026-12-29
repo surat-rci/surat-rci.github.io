@@ -127,18 +127,24 @@ function baris(k, boleh) {
   li.append(el('p', 'kawasan', `${k.kod} ${k.kawasan}`), el('p', '', k.mp));
   li.append(el('p', k.dihantar ? 'status dah' : 'status', k.dihantar ? '✓ Telah dihantar' : 'Belum dihantar'));
   const banyak = k.serahan.length > 1;
-  const butang = (kelas, teks, i) => {
+  const butang = (kelas, teks, i, sebut = teks) => {
     const b = el('button', kelas, teks);
-    b.setAttribute('aria-label', `${teks}: ${k.kawasan}`);
+    b.setAttribute('aria-label', `${sebut}: ${k.kawasan}`);
     b.addEventListener('click', () => bukaSurat(k, i));
-    li.append(b);
+    return b;
   };
+  // Satu baris bagi setiap serahan: nama, tarikh di bawahnya, butang Ubah di sebelah.
+  const ol = el('ol', 'serahan');
   k.serahan.forEach((s, i) => {
-    li.append(el('p', 'butir', (banyak ? `Serahan ${i + 1}: ` : '') + (!s.oleh && !s.tarikh ? 'Penghantar dan tarikh: tiada rekod'
-      : `Oleh ${s.oleh || '(tiada rekod)'}, ${s.tarikh ? tarikhBiasa(s.tarikh) : 'tarikh tiada rekod'}`)));
-    if (boleh) butang('butang', banyak ? `Ubah serahan ${i + 1}` : 'Ubah', i);
+    const satu = el('li'), teks = el('div');
+    teks.append(el('p', 'oleh', `${banyak ? `${i + 1}. ` : 'Oleh '}${s.oleh || (banyak ? 'Tiada nama' : '(tiada nama)')}`),
+      el('p', '', s.tarikh ? tarikhBiasa(s.tarikh) : 'Tiada tarikh'));
+    satu.append(teks);
+    if (boleh) satu.append(butang('butang', 'Ubah', i, banyak ? `Ubah serahan ${i + 1}` : 'Ubah'));
+    ol.append(satu);
   });
-  if (boleh && k.serahan.length < 10) butang(k.dihantar ? 'butang' : 'butang utama', k.dihantar ? 'Tambah serahan lagi' : 'Tandakan dihantar', k.serahan.length);
+  if (k.dihantar) li.append(ol);
+  if (boleh && k.serahan.length < 10) li.append(butang(k.dihantar ? 'butang' : 'butang utama', k.dihantar ? '+ Tambah serahan' : 'Tandakan dihantar', k.serahan.length, k.dihantar ? 'Tambah serahan' : 'Tandakan dihantar'));
   return li;
 }
 
