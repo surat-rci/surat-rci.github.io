@@ -30,11 +30,11 @@ function el(tag, kelas, teks) {
   return e;
 }
 
-async function panggil(badan) {
-  const henti = new AbortController(), masa = setTimeout(() => henti.abort(), 30000);
+async function panggil(badan, soalan = '', had = 30000) {
+  const henti = new AbortController(), masa = setTimeout(() => henti.abort(), had);
   try {
     // text/plain: Apps Script tidak menyokong permintaan preflight CORS.
-    const r = await fetch(window.ALAMAT_API, badan
+    const r = await fetch(window.ALAMAT_API + soalan, badan
       ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(badan), signal: henti.signal }
       : { cache: 'no-store', signal: henti.signal });
     const j = await r.json();
@@ -178,6 +178,7 @@ function baris(k, boleh) {
     const satu = el('li'), teks = el('div');
     teks.append(el('p', 'oleh', `${banyak ? `${i + 1}. ` : 'Oleh '}${s.oleh || (banyak ? 'Tiada nama' : '(tiada nama)')}`),
       el('p', '', s.tarikh ? tarikhBiasa(s.tarikh) : 'Tiada tarikh'));
+    if (s.gambar?.length || boleh) teks.append(butangGambar(k, i, boleh));
     satu.append(teks);
     if (boleh) satu.append(butang('butang', 'Ubah', i, banyak ? `Ubah serahan ${i + 1}` : 'Ubah'));
     ol.append(satu);
@@ -211,26 +212,29 @@ function bukaSurat(k, i) {
   $('dialogSurat').showModal();
 }
 
-async function hantar(serahan, butang, tempatRalat, teksSiap) {
-  const asal = butang.textContent, semuaButang = [...$('dialogSurat').querySelectorAll('button')];
+// Hantar satu perubahan dari dialog. Pulangkan jawapan jika berjaya. Jika tidak, tunjuk sebabnya.
+async function kirim(badan, butang, tempatRalat, had) {
+  const dialog = butang.closest('dialog'), asal = butang.textContent, semuaButang = [...dialog.querySelectorAll('button')];
   tempatRalat.textContent = '';
   semuaButang.forEach(b => { b.disabled = true; }); butang.textContent = 'Sedang menyimpan…';
-  const j = await panggil({ tindakan: 'simpan', asal: pilihan.serahan, serahan, pin: simpanan.get(), kod: pilihan.kod });
+  const j = await panggil({ ...badan, asal: pilihan.serahan, pin: simpanan.get(), kod: pilihan.kod }, '', had);
   semuaButang.forEach(b => { b.disabled = false; }); butang.textContent = asal;
-  if (!j.ok) {
-    if (j.ralat === 'pin') {
-      simpanan.buang(); $('dialogSurat').close(); lukis(); bukaPin('PIN telah ditukar. Masukkan PIN baharu, kemudian tandakan semula.');
-      return;
-    }
-    if (j.ralat === 'berubah') {
-      gantiKerusi(j.kerusi); $('dialogSurat').close(); maklum(RALAT.berubah);
-      return;
-    }
+  if (j.ok) { gantiKerusi(j.kerusi); return j; }
+  if (j.ralat === 'pin') {
+    simpanan.buang(); dialog.close(); lukis(); bukaPin('PIN telah ditukar. Masukkan PIN baharu, kemudian cuba semula.');
+  } else if (j.ralat === 'berubah') {
+    gantiKerusi(j.kerusi); dialog.close(); maklum(RALAT.berubah);
+  } else {
     tempatRalat.textContent = RALAT[j.ralat] || RALAT.ralat;
     tempatRalat.scrollIntoView({ block: 'center' });
-    return;
   }
-  gantiKerusi(j.kerusi); $('dialogSurat').close();
+  return null;
+}
+
+async function hantar(serahan, butang, tempatRalat, teksSiap) {
+  const j = await kirim({ tindakan: 'simpan', serahan }, butang, tempatRalat);
+  if (!j) return;
+  $('dialogSurat').close();
   document.querySelector(`#${j.kerusi.kod} button`)?.focus({ preventScroll: true });
   maklum(`${j.kerusi.kod} ${j.kerusi.kawasan} ${teksSiap}`);
 }
@@ -268,7 +272,7 @@ $('borangSurat').addEventListener('submit', e => {
   e.preventDefault();
   if ($('oleh').required && !$('oleh').value.trim()) { $('ralatSurat').textContent = 'Isi nama penghantar.'; return; }
   const senarai = [...pilihan.serahan];
-  senarai[nombor] = { oleh: $('oleh').value, tarikh: $('tarikh').value };
+  senarai[nombor] = { ...senarai[nombor], oleh: $('oleh').value, tarikh: $('tarikh').value };
   hantar(senarai, $('simpan'), $('ralatSurat'), pilihan.dihantar ? 'telah disimpan.' : 'telah ditandakan dihantar.');
 });
 $('buang').addEventListener('click', () => {
@@ -284,7 +288,7 @@ $('yaBuang').addEventListener('click', () =>
   hantar(pilihan.serahan.filter((_, i) => i !== nombor), $('yaBuang'), $('ralatBuang'),
     pilihan.serahan.length > 1 ? 'telah dikemas kini. Satu serahan dibuang.' : 'ditukar kepada belum hantar.'));
 document.querySelectorAll('[data-tutup]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
-$('dialogSurat').addEventListener('cancel', e => { if ($('simpan').disabled) e.preventDefault(); });
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('cancel', e => { if (d.querySelector('button:disabled')) e.preventDefault(); }));
 $('masuk').addEventListener('click', () => bukaPin());
 $('makluman').addEventListener('click', () => { $('makluman').textContent = ''; });
 $('keluar').addEventListener('click', () => { simpanan.buang(); lukis(); });
@@ -297,5 +301,6 @@ $('cubaLagi').addEventListener('click', () => muat());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && kerusi.length && !document.querySelector('dialog[open]')) muat(true);
 });
+sediaGambar();
 bukaSimpanan();
 muat();

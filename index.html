@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#12305A">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=bf0f7f75">
+<link rel="stylesheet" href="style.css?v=84e8ff72">
 </head>
 <body>
 <header class="kepala">
@@ -131,12 +131,27 @@
   </div>
 </dialog>
 
+<dialog id="dialogGambar" aria-labelledby="tajukGambar">
+  <h2 id="tajukGambar"></h2>
+  <p id="huraiGambar" class="mpBesar"></p>
+  <div id="paparGambar"></div>
+  <div id="urusGambar" hidden>
+    <p id="kiraGambar" class="labelNama"></p>
+    <input id="failGambar" type="file" accept="image/*" hidden>
+    <button type="button" id="tambahGambar" class="butang utama">Tambah gambar</button>
+  </div>
+  <p id="siapGambar" class="siap" role="status"></p>
+  <p id="ralatGambar" class="ralat" role="alert"></p>
+  <button type="button" class="butang" data-tutup>Tutup</button>
+</dialog>
+
 <div id="cetakan"></div>
 
 <noscript><p class="lebar">Sila hidupkan JavaScript untuk membuka senarai ini.</p></noscript>
-<script src="config.js?v=bf0f7f75"></script>
-<script src="cari.js?v=bf0f7f75"></script>
-<script src="cetak.js?v=bf0f7f75"></script>
-<script src="app.js?v=bf0f7f75"></script>
+<script src="config.js?v=84e8ff72"></script>
+<script src="cari.js?v=84e8ff72"></script>
+<script src="cetak.js?v=84e8ff72"></script>
+<script src="gambar.js?v=84e8ff72"></script>
+<script src="app.js?v=84e8ff72"></script>
 </body>
 </html>
