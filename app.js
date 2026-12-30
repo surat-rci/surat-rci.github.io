@@ -63,7 +63,7 @@ async function muat(senyap) {
 }
 
 function tunjuk() {
-  $('isi').hidden = $('kemajuan').hidden = $('kongsi').hidden = false;
+  $('isi').hidden = $('kemajuan').hidden = false;
   tunjukMasa(); lukis();
 }
 
@@ -125,7 +125,7 @@ function lukis() {
   $('baki').textContent = baki ? `${baki} lagi belum dihantar` : 'Semua dokumen telah dihantar';
   $('bar').style.width = `${dah / kerusi.length * 100}%`;
   const boleh = !!simpanan.get();
-  $('masuk').hidden = boleh; $('sedangUrus').hidden = $('tapisTarikh').hidden = !boleh;
+  $('masuk').hidden = boleh; $('sedangUrus').hidden = $('tapisTarikh').hidden = $('kongsi').hidden = !boleh; // hanya selepas PIN
   if (!boleh && $('tapisTarikh').querySelector('input').checked) document.querySelector('[name=tapis][value=semua]').checked = true;
   $('kongsi').href = `https://wa.me/?text=${encodeURIComponent(`*Status serahan dokumen RCI kepada Ahli Parlimen*\n${tarikhBiasa(hariIni)}\n\n✅ ${dah} daripada ${kerusi.length} telah dihantar\n${baki ? `⏳ ${baki} belum dihantar\n` : ''}\nSenarai penuh:\n${ALAMAT}`)}`;
 
