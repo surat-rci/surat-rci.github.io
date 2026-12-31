@@ -1,41 +1,58 @@
 'use strict';
 // Gambar serahan. Semua orang boleh lihat. Tambah dan buang hanya selepas PIN.
 const HAD_GAMBAR = 3, SISI_GAMBAR = 1280, SAIZ_GAMBAR = 1000000;
+let sasaran = null; // apa yang dibuka dalam dialog gambar: satu serahan atau satu aktiviti
 const gambarDibuka = new Map(); // id gambar -> data, supaya gambar yang sama tidak dimuat turun dua kali
 
 function butangGambar(k, i, boleh) {
   const n = k.serahan[i].gambar?.length || 0, teks = n ? `Lihat gambar${n > 1 ? ` (${n})` : ''}` : '+ Tambah gambar';
   const b = el('button', 'butang gambar', teks);
   b.setAttribute('aria-label', `${teks}${k.serahan.length > 1 ? ` serahan ${i + 1}` : ''}: ${k.kawasan}`);
-  b.addEventListener('click', () => { bukaGambar(k, i, boleh); $('dialogGambar').showModal(); $('dialogGambar').scrollTop = 0; });
+  b.addEventListener('click', () => bukaDialogGambar(sasaranSerahan(k, i), boleh));
   return b;
 }
 
-function bukaGambar(k, i, boleh) {
-  pilihan = k; nombor = i;
-  const s = k.serahan[i], g = s.gambar || [];
-  $('tajukGambar').textContent = `${k.kod} ${k.kawasan}`;
-  $('huraiGambar').textContent = [s.oleh && `Oleh ${s.oleh}`, s.tarikh && tarikhBiasa(s.tarikh)].filter(Boolean).join(', ');
+function sasaranSerahan(k, i) {
+  const s = k.serahan[i], satu = { kod: k.kod, asal: k.serahan, nombor: i };
+  return {
+    tajuk: `${k.kod} ${k.kawasan}`, hurai: [s.oleh && `Oleh ${s.oleh}`, s.tarikh && tarikhBiasa(s.tarikh)].filter(Boolean).join(', '),
+    gambar: s.gambar || [], had: HAD_GAMBAR,
+    tambah: data => ({ tindakan: 'tambahGambar', ...satu, data }),
+    buang: id => ({ tindakan: 'buangGambar', ...satu, id }),
+    semula: () => sasaranSerahan(kerusi.find(x => x.kod === k.kod), i),
+  };
+}
+
+function bukaDialogGambar(s, boleh) {
+  bukaGambar(s, boleh); $('dialogGambar').showModal(); $('dialogGambar').scrollTop = 0;
+}
+
+function bukaGambar(s, boleh) {
+  sasaran = s;
+  const g = s.gambar;
+  $('tajukGambar').textContent = s.tajuk;
+  $('huraiGambar').textContent = s.hurai;
   $('ralatGambar').textContent = $('siapGambar').textContent = '';
   $('paparGambar').replaceChildren(...g.map((id, n) => satuGambar(id, n, g.length, boleh)));
   $('urusGambar').hidden = !boleh;
-  $('kiraGambar').textContent = !g.length ? 'Belum ada gambar.' : g.length < HAD_GAMBAR ? '' : `Sudah ada ${HAD_GAMBAR} gambar. Buang satu untuk menambah gambar lain.`;
-  $('tambahGambar').hidden = g.length >= HAD_GAMBAR;
+  $('kiraGambar').textContent = !g.length ? 'Belum ada gambar.' : g.length < s.had ? '' : `Sudah ada ${s.had} gambar. Buang satu untuk menambah gambar lain.`;
+  $('tambahGambar').hidden = g.length >= s.had;
+}
+
+async function muatGambar(tempat, id, sebut) {
+  tempat.replaceChildren(el('p', '', 'Sedang membuka gambar…'));
+  const data = await ambilGambar(id);
+  if (data) {
+    const img = el('img'); img.alt = `Gambar: ${sebut}`; img.src = `data:image/jpeg;base64,${data}`;
+    return tempat.replaceChildren(img);
+  }
+  const lagi = el('button', 'butang', 'Cuba lagi'); lagi.type = 'button'; lagi.addEventListener('click', () => muatGambar(tempat, id, sebut));
+  tempat.replaceChildren(el('p', 'ralat', 'Gambar tidak dapat dibuka. Periksa internet.'), lagi);
 }
 
 function satuGambar(id, n, jumlah, boleh) {
   const f = el('div', 'satuGambar'), tempat = el('div', 'tempatGambar'), sebut = jumlah > 1 ? `gambar ${n + 1}` : 'gambar ini';
-  const muatkan = async () => {
-    tempat.replaceChildren(el('p', '', 'Sedang membuka gambar…'));
-    const data = await ambilGambar(id);
-    if (data) {
-      const img = el('img'); img.alt = `Gambar serahan ${n + 1}: ${$('tajukGambar').textContent}`; img.src = `data:image/jpeg;base64,${data}`;
-      return tempat.replaceChildren(img);
-    }
-    const lagi = el('button', 'butang', 'Cuba lagi'); lagi.type = 'button'; lagi.addEventListener('click', muatkan);
-    tempat.replaceChildren(el('p', 'ralat', 'Gambar tidak dapat dibuka. Periksa internet.'), lagi);
-  };
-  f.append(tempat); muatkan();
+  f.append(tempat); muatGambar(tempat, id, `${sasaran.tajuk}, ${n + 1} daripada ${jumlah}`);
   if (!boleh) return f;
   const buang = el('button', 'butang bahaya', `Buang ${sebut}`), tanya = el('div', 'tanyaGambar');
   const ya = el('button', 'butang bahaya', `Ya, buang ${sebut}`), tidak = el('button', 'butang', 'Tidak, kekalkan');
@@ -44,15 +61,14 @@ function satuGambar(id, n, jumlah, boleh) {
   const tunjukTanya = t => { tanya.hidden = !t; buang.hidden = t; (t ? tidak : buang).focus(); };
   buang.addEventListener('click', () => { $('ralatGambar').textContent = $('siapGambar').textContent = ''; tunjukTanya(true); }); tidak.addEventListener('click', () => tunjukTanya(false));
   ya.addEventListener('click', async () => {
-    const i = nombor, j = await kirim({ tindakan: 'buangGambar', nombor: i, id }, ya, $('ralatGambar'));
-    if (j) selesaiGambar(j, i, 'Gambar telah dibuang.');
+    if (await kirim(sasaran.buang(id), ya, $('ralatGambar'))) selesaiGambar('Gambar telah dibuang.');
   });
   f.append(buang, tanya);
   return f;
 }
 
-function selesaiGambar(j, i, teks) {
-  bukaGambar(lengkap(j.kerusi), i, true);
+function selesaiGambar(teks) {
+  bukaGambar(sasaran.semula(), true);
   $('siapGambar').textContent = teks;
   $('dialogGambar').querySelector('[data-tutup]').focus({ preventScroll: true });
 }
@@ -87,7 +103,7 @@ async function kecilkan(fail) {
 function sediaGambar() {
   $('tambahGambar').addEventListener('click', () => $('failGambar').click());
   $('failGambar').addEventListener('change', async () => {
-    const fail = $('failGambar').files[0], i = nombor;
+    const fail = $('failGambar').files[0];
     $('failGambar').value = ''; // supaya gambar yang sama boleh dipilih sekali lagi
     if (!fail) return;
     $('ralatGambar').textContent = $('siapGambar').textContent = '';
@@ -95,10 +111,9 @@ function sediaGambar() {
     const data = await kecilkan(fail);
     $('tambahGambar').disabled = false;
     if (!data) { $('ralatGambar').textContent = 'Fail ini tidak dapat dibuka sebagai gambar. Pilih gambar lain.'; return; }
-    const j = await kirim({ tindakan: 'tambahGambar', nombor: i, data }, $('tambahGambar'), $('ralatGambar'), 90000);
-    if (!j) return;
-    const baharu = j.kerusi.serahan[i]?.gambar?.at(-1);
+    if (!await kirim(sasaran.tambah(data), $('tambahGambar'), $('ralatGambar'), 90000)) return;
+    const baharu = sasaran.semula().gambar.at(-1);
     if (baharu) gambarDibuka.set(baharu, data);
-    selesaiGambar(j, i, 'Gambar telah ditambah.');
+    selesaiGambar('Gambar telah ditambah.');
   });
 }

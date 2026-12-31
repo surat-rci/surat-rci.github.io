@@ -8,12 +8,12 @@ const RALAT = {
   pin: 'PIN tidak betul. Cuba lagi.',
   pin_banyak: 'Terlalu banyak PIN yang salah. Tunggu 10 minit, kemudian cuba lagi.',
   data: 'Belum disimpan. Semak nama dan tarikh. Tarikh tidak boleh selepas hari ini.',
-  berubah: 'Rekod kawasan ini telah berubah. Semak rekod terkini dahulu.',
+  berubah: 'Rekod ini telah berubah. Semak rekod terkini dahulu.',
   sibuk: 'Belum disimpan. Tekan butang sekali lagi.',
   ralat: 'Belum disimpan. Tekan butang sekali lagi.',
   rangkaian: 'Tidak dapat disahkan. Periksa internet, kemudian tekan butang sekali lagi.',
 };
-let kerusi = [], hariIni = '', pilihan = null, nombor = 0, muatan = 0; // nombor: serahan yang sedang diubah
+let kerusi = [], aktiviti = [], hariIni = '', pilihan = null, nombor = 0, muatan = 0; // nombor: serahan yang sedang diubah
 let masaSenarai = 0, segar = false; // segar: senarai terkini, bukan yang disimpan di telefon
 const terbuka = new Set();
 const simpanan = {
@@ -58,13 +58,21 @@ async function muat(senyap) {
     $('cubaLagi').hidden = false;
     return;
   }
-  kerusi = j.kerusi.map(lengkap); hariIni = j.hariIni; segar = true;
+  kerusi = j.kerusi.map(lengkap); aktiviti = j.aktiviti || []; hariIni = j.hariIni; segar = true;
   simpanSenarai(); $('keadaan').textContent = ''; $('cubaLagi').hidden = true; tunjuk();
 }
 
 function tunjuk() {
-  $('isi').hidden = $('kemajuan').hidden = false;
-  tunjukMasa(); lukis();
+  $('isi').hidden = $('urus').hidden = false;
+  tunjukMasa(); lukis(); tunjukTab();
+}
+
+// Tiga tab. Alamat #aktiviti dan #dokumen membuka tab itu terus, dan butang Kembali pada telefon berfungsi.
+function tunjukTab() {
+  const tab = ['aktiviti', 'dokumen'].find(t => location.hash === `#${t}`) || 'senarai-ap';
+  document.querySelectorAll('[data-tab]').forEach(b => { b.hidden = b.dataset.tab !== tab; });
+  document.querySelectorAll('.tab a').forEach(a => a.hash === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('kemajuan').hidden = tab !== 'senarai-ap' || !kerusi.length;
 }
 
 function tunjukMasa() {
@@ -75,15 +83,15 @@ function tunjukMasa() {
 // Senarai terakhir disimpan di telefon supaya halaman terus terbuka. Ia tidak boleh diubah sehingga senarai terkini diterima.
 function simpanSenarai() {
   masaSenarai = Date.now();
-  try { localStorage.setItem(KUNCI_SENARAI, JSON.stringify({ masa: masaSenarai, hariIni, kerusi })); } catch {}
+  try { localStorage.setItem(KUNCI_SENARAI, JSON.stringify({ masa: masaSenarai, hariIni, kerusi, aktiviti })); } catch {}
 }
 
 function bukaSimpanan() {
   try {
     const s = JSON.parse(localStorage.getItem(KUNCI_SENARAI));
     if (!s?.masa || !s.kerusi.length || !s.kerusi.every(k => k.kod && Array.isArray(k.serahan))) return;
-    ({ kerusi, hariIni, masa: masaSenarai } = s); tunjuk();
-  } catch { kerusi = []; try { localStorage.removeItem(KUNCI_SENARAI); } catch {} }
+    ({ kerusi, aktiviti = [], hariIni, masa: masaSenarai } = s); tunjuk();
+  } catch { kerusi = []; aktiviti = []; try { localStorage.removeItem(KUNCI_SENARAI); } catch {} }
 }
 
 // Skrip lama hanya memberi satu nama dan satu tarikh.
@@ -101,16 +109,22 @@ const TAPIS = {
   tarikh: ['Tiada tarikh', tiadaTarikh, 'Semua serahan sudah ada tarikh.'],
 };
 
-// Semua: number of seats. Belum: not sent / seats. Dihantar: sent / seats. Tarikh: no date / sent.
+// Semua and Dihantar: sent / seats. Belum: not sent / seats. Tarikh: no date / sent.
 function kiraan(senarai, tapis) {
   const n = senarai.length, dah = senarai.filter(k => k.dihantar).length;
-  if (tapis === 'semua') return [`${n}`, `${n} kawasan`];
   if (tapis === 'tarikh') {
     const t = senarai.filter(tiadaTarikh).length;
     return [`${t} / ${dah}`, `${t} daripada ${dah} tiada tarikh`];
   }
   return tapis === 'belum' ? [`${n - dah} / ${n}`, `${n - dah} daripada ${n} belum dihantar`]
     : [`${dah} / ${n}`, `${dah} daripada ${n} telah dihantar`];
+}
+
+// Garis kemajuan bagi setiap negeri. Hanya apabila nombor di sebelahnya ialah bilangan yang telah dihantar.
+function elBar(senarai) {
+  const b = el('span', 'mini'), isi = el('span'); b.setAttribute('aria-hidden', 'true');
+  isi.style.width = `${senarai.filter(k => k.dihantar).length / senarai.length * 100}%`; b.append(isi);
+  return b;
 }
 
 function elKira(senarai, tapis) {
@@ -141,8 +155,9 @@ function lukis() {
   const kumpulan = new Map();
   for (const k of ada) kumpulan.set(k.negeri, [...(kumpulan.get(k.negeri) || []), k]);
   $('senarai').replaceChildren(...[...kumpulan].map(([negeri, isi]) => {
-    const d = el('details'), s = el('summary'), u = el('ul');
-    s.append(el('span', 'negeri', negeri.replace('Wilayah Persekutuan ', 'W.P. ')), elKira(kerusi.filter(k => k.negeri === negeri), tapis));
+    const d = el('details'), s = el('summary'), u = el('ul'), semua = kerusi.filter(k => k.negeri === negeri);
+    s.append(el('span', 'negeri', negeri.replace('Wilayah Persekutuan ', 'W.P. ')), elKira(semua, tapis));
+    if (tapis === 'semua' || tapis === 'dihantar') s.append(elBar(semua));
     d.append(s, u);
     const isikan = () => { if (!u.childElementCount) u.append(...isi.map(k => baris(k, boleh && segar))); };
     d.open = kata.length > 0 || terbuka.has(negeri);
@@ -158,7 +173,7 @@ function lukis() {
     j.append(el('span', 'negeri', 'Jumlah'), elKira(kerusi, tapis));
     $('senarai').append(j);
   }
-  window.lukisCetak?.(kerusi, hariIni);
+  lukisCetak(kerusi, hariIni); lukisAktiviti(); lukisAlbum();
 }
 
 function baris(k, boleh) {
@@ -212,18 +227,18 @@ function bukaSurat(k, i) {
   $('dialogSurat').showModal();
 }
 
-// Hantar satu perubahan dari dialog. Pulangkan jawapan jika berjaya. Jika tidak, tunjuk sebabnya.
+// Hantar satu perubahan dari dialog. 'badan' membawa 'asal': rekod seperti yang dilihat di telefon ini. Pulangkan jawapan jika berjaya. Jika tidak, tunjuk sebabnya.
 async function kirim(badan, butang, tempatRalat, had) {
   const dialog = butang.closest('dialog'), asal = butang.textContent, semuaButang = [...dialog.querySelectorAll('button')];
   tempatRalat.textContent = '';
   semuaButang.forEach(b => { b.disabled = true; }); butang.textContent = 'Sedang menyimpan…';
-  const j = await panggil({ ...badan, asal: pilihan.serahan, pin: simpanan.get(), kod: pilihan.kod }, '', had);
+  const j = await panggil({ ...badan, pin: simpanan.get() }, '', had);
   semuaButang.forEach(b => { b.disabled = false; }); butang.textContent = asal;
-  if (j.ok) { gantiKerusi(j.kerusi); return j; }
+  if (j.ok) { ganti(j); return j; }
   if (j.ralat === 'pin') {
     simpanan.buang(); dialog.close(); lukis(); bukaPin('PIN telah ditukar. Masukkan PIN baharu, kemudian cuba semula.');
   } else if (j.ralat === 'berubah') {
-    gantiKerusi(j.kerusi); dialog.close(); maklum(RALAT.berubah);
+    ganti(j); dialog.close(); maklum(RALAT.berubah);
   } else {
     tempatRalat.textContent = RALAT[j.ralat] || RALAT.ralat;
     tempatRalat.scrollIntoView({ block: 'center' });
@@ -232,16 +247,17 @@ async function kirim(badan, butang, tempatRalat, had) {
 }
 
 async function hantar(serahan, butang, tempatRalat, teksSiap) {
-  const j = await kirim({ tindakan: 'simpan', serahan }, butang, tempatRalat);
+  const j = await kirim({ tindakan: 'simpan', kod: pilihan.kod, asal: pilihan.serahan, serahan }, butang, tempatRalat);
   if (!j) return;
   $('dialogSurat').close();
   document.querySelector(`#${j.kerusi.kod} button`)?.focus({ preventScroll: true });
   maklum(`${j.kerusi.kod} ${j.kerusi.kawasan} ${teksSiap}`);
 }
 
-function gantiKerusi(baharu) {
+function ganti(j) {
   muatan++; // abaikan muatan lama yang masih berjalan
-  kerusi = kerusi.map(k => k.kod === baharu.kod ? lengkap(baharu) : k);
+  if (j.kerusi) kerusi = kerusi.map(k => k.kod === j.kerusi.kod ? lengkap(j.kerusi) : k);
+  if (j.aktiviti) aktiviti = j.aktiviti;
   simpanSenarai(); tunjuk();
 }
 
@@ -295,12 +311,13 @@ $('keluar').addEventListener('click', () => { simpanan.buang(); lukis(); });
 $('cari').addEventListener('input', lukis);
 $('padamCari').addEventListener('click', () => { $('cari').value = ''; lukis(); $('cari').focus(); });
 document.querySelectorAll('[name=tapis]').forEach(r => r.addEventListener('change', lukis));
-$('pilihCetak')?.addEventListener('change', () => lukisCetak(kerusi, hariIni));
-$('cetak')?.addEventListener('click', () => window.print());
+$('pilihCetak').addEventListener('change', () => lukisCetak(kerusi, hariIni));
+$('cetak').addEventListener('click', () => { document.body.dataset.cetak = 'status'; window.print(); });
+window.addEventListener('hashchange', () => { tunjukTab(); scrollTo(0, 0); });
 $('cubaLagi').addEventListener('click', () => muat());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && kerusi.length && !document.querySelector('dialog[open]')) muat(true);
 });
-sediaGambar();
-bukaSimpanan();
+sediaGambar(); sediaAktiviti(); sediaAlbum();
+tunjukTab(); bukaSimpanan();
 muat();

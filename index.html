@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#12305A">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=84e8ff72">
+<link rel="stylesheet" href="style.css?v=28208a78">
 </head>
 <body>
 <header class="kepala">
@@ -34,63 +34,92 @@
   </div>
 </header>
 
+<nav class="tab" aria-label="Bahagian">
+  <div class="lebar">
+    <a href="#senarai-ap" aria-current="page">Senarai AP</a>
+    <a href="#aktiviti">Aktiviti</a>
+    <a href="#dokumen">Dokumen</a>
+  </div>
+</nav>
+
 <main class="lebar">
-  <details class="dokumen">
-    <summary><span class="negeri">Langkah-langkah untuk serahan dokumen mohon RCI kepada AP</span></summary>
-    <ol class="langkah">
-      <li>Cetak 3 dokumen di bawah.</li>
-      <li>Di surat iringan PPPM, isi nama dan kawasan AP.</li>
-      <li>Di dokumen 22 muka surat, isi nama dan kawasan AP di muka surat pertama, dan isi butiran penghantar di muka surat 6.</li>
-      <li>Apabila serahan dibuat, dapatkan cop diterima.</li>
-      <li>Ambil foto semasa serahan dan WhatsApp kepada Lt Kdr Rafique (B), 012-635 0327.</li>
-    </ol>
-    <a class="butang utama pautan" href="https://wa.me/60126350327?text=Salam.%20Dokumen%20RCI%20telah%20diserahkan.%0A%0ANama%20AP%3A%20%0AKawasan%3A%20%0ANama%20penghantar%3A%20%0ATarikh%20serahan%3A%20%0A%0AFoto%20serahan%20akan%20dihantar%20selepas%20mesej%20ini." target="_blank" rel="noopener">WhatsApp Lt Kdr Rafique</a>
-    <p>Mesej sudah disediakan. Isi butiran serahan dan hantar. Kemudian hantar foto.</p>
-  </details>
-  <details class="dokumen">
-    <summary><span class="negeri">Dokumen untuk dicetak</span></summary>
+  <div id="keadaan" class="keadaan" role="status">Sedang membuka senarai…</div>
+  <button id="cubaLagi" class="butang utama" hidden>Cuba lagi</button>
+
+
+  <section data-tab="senarai-ap">
+    <a id="kongsi" class="butang pautan" href="https://wa.me/" target="_blank" rel="noopener" hidden>Kongsi status di WhatsApp (hanya untuk admin)</a>
+    <div id="isi" hidden>
+      <label for="cari" class="label">Cari nama AP, kawasan atau penghantar</label>
+      <div class="kotakCari">
+        <input id="cari" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <button id="padamCari" class="butang" hidden>Padam</button>
+      </div>
+      <fieldset class="tapis">
+        <legend class="label">Tunjukkan</legend>
+        <div class="pilihan">
+        <label><input type="radio" name="tapis" value="semua" checked><span>Semua</span></label>
+        <label><input type="radio" name="tapis" value="belum"><span>Belum</span></label>
+        <label><input type="radio" name="tapis" value="dihantar"><span>Dihantar</span></label>
+        <label id="tapisTarikh" hidden><input type="radio" name="tapis" value="tarikh"><span>Tiada tarikh</span></label>
+        </div>
+      </fieldset>
+      <p id="hasil" class="hasil" role="status"></p>
+      <div id="senarai"></div>
+    </div>
+  </section>
+
+  <section data-tab="aktiviti" hidden>
+    <h2>Aktiviti-aktiviti lain</h2>
+    <button id="tambahAktiviti" class="butang utama" hidden>+ Tambah aktiviti</button>
+    <p id="tiadaAktiviti" hidden>Belum ada aktiviti.</p>
+    <ul id="senaraiAktiviti"></ul>
+  </section>
+
+  <section data-tab="dokumen" hidden>
+    <details class="dokumen">
+      <summary><span class="negeri">Langkah-langkah untuk serahan dokumen mohon RCI kepada AP</span></summary>
+      <ol class="langkah">
+        <li>Cetak 3 dokumen di bawah.</li>
+        <li>Di surat iringan PPPM, isi nama dan kawasan AP.</li>
+        <li>Di dokumen 22 muka surat, isi nama dan kawasan AP di muka surat pertama, dan isi butiran penghantar di muka surat 6.</li>
+        <li>Apabila serahan dibuat, dapatkan cop diterima.</li>
+        <li>Ambil foto semasa serahan dan WhatsApp kepada Lt Kdr Rafique (B), 012-635 0327.</li>
+      </ol>
+      <a class="butang utama pautan" href="https://wa.me/60126350327?text=Salam.%20Dokumen%20RCI%20telah%20diserahkan.%0A%0ANama%20AP%3A%20%0AKawasan%3A%20%0ANama%20penghantar%3A%20%0ATarikh%20serahan%3A%20%0A%0AFoto%20serahan%20akan%20dihantar%20selepas%20mesej%20ini." target="_blank" rel="noopener">WhatsApp Lt Kdr Rafique</a>
+      <p>Mesej sudah disediakan. Isi butiran serahan dan hantar. Kemudian hantar foto.</p>
+    </details>
+    <h2>Dokumen untuk dicetak</h2>
     <p>Tiga dokumen mohon RCI untuk serahan kepada Ahli Parlimen (AP). Sila cetak dan isi butiran penghantar dan AP sebelum diserahkan.</p>
     <ul>
       <li><a class="fail" href="dokumen/1-surat-iringan.pdf" target="_blank" rel="noopener"><strong>1. Surat iringan</strong> <span>1 muka surat</span></a></li>
       <li><a class="fail" href="dokumen/2-ringkasan-memorandum.pdf" target="_blank" rel="noopener"><strong>2. Ringkasan memorandum</strong> <span>2 muka surat</span></a></li>
       <li><a class="fail" href="dokumen/3-surat-permohonan.pdf" target="_blank" rel="noopener"><strong>3. Surat permohonan RCI</strong> <span>22 muka surat</span></a></li>
     </ul>
-  </details>
-  <details class="dokumen" id="cetakStatus" hidden>
-    <summary><span class="negeri">Cetak status serahan</span></summary>
-    <label for="pilihCetak" class="label">Pilih seluruh negara atau satu negeri</label>
-    <select id="pilihCetak"></select>
-    <button id="cetak" class="butang utama">Cetak</button>
-  </details>
-  <a id="kongsi" class="butang pautan" href="https://wa.me/" target="_blank" rel="noopener" hidden>Kongsi status di WhatsApp (hanya untuk admin)</a>
-  <div id="keadaan" class="keadaan" role="status">Sedang membuka senarai…</div>
-  <button id="cubaLagi" class="butang utama" hidden>Cuba lagi</button>
+    <details class="dokumen" id="cetakStatus" hidden>
+      <summary><span class="negeri">Cetak status serahan</span></summary>
+      <label for="pilihCetak" class="label">Pilih seluruh negara atau satu negeri</label>
+      <select id="pilihCetak"></select>
+      <button id="cetak" class="butang utama">Cetak</button>
+    </details>
+    <details class="dokumen" id="album" hidden>
+      <summary><span class="negeri">Cetak gambar serahan (hanya untuk admin)</span></summary>
+      <label for="pilihAlbum" class="label">Pilih seluruh negara, satu negeri atau aktiviti lain</label>
+      <select id="pilihAlbum"></select>
+      <p id="kiraAlbum" role="status"></p>
+      <button id="sediaAlbum" class="butang utama">Sediakan gambar</button>
+      <button id="cetakAlbum" class="butang utama" hidden>Cetak gambar</button>
+      <p id="ralatAlbum" class="ralat" role="alert"></p>
+    </details>
+  </section>
 
-  <div id="isi" hidden>
-    <label for="cari" class="label">Cari nama AP, kawasan atau penghantar</label>
-    <div class="kotakCari">
-      <input id="cari" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-      <button id="padamCari" class="butang" hidden>Padam</button>
+  <section id="urus" class="urus" hidden>
+    <button id="masuk" class="butang">Kemas kini senarai (perlu PIN)</button>
+    <div id="sedangUrus" hidden>
+      <p>Telefon ini boleh mengemas kini senarai.</p>
+      <button id="keluar" class="butang">Tamat kemas kini di telefon ini</button>
     </div>
-    <fieldset class="tapis">
-      <legend class="label">Tunjukkan</legend>
-      <div class="pilihan">
-      <label><input type="radio" name="tapis" value="semua" checked><span>Semua</span></label>
-      <label><input type="radio" name="tapis" value="belum"><span>Belum</span></label>
-      <label><input type="radio" name="tapis" value="dihantar"><span>Dihantar</span></label>
-      <label id="tapisTarikh" hidden><input type="radio" name="tapis" value="tarikh"><span>Tiada tarikh</span></label>
-      </div>
-    </fieldset>
-    <p id="hasil" class="hasil" role="status"></p>
-    <div id="senarai"></div>
-    <section class="urus">
-      <button id="masuk" class="butang">Kemas kini senarai (perlu PIN)</button>
-      <div id="sedangUrus" hidden>
-        <p>Telefon ini boleh mengemas kini senarai.</p>
-        <button id="keluar" class="butang">Tamat kemas kini di telefon ini</button>
-      </div>
-    </section>
-  </div>
+  </section>
 </main>
 
 <div id="makluman" class="makluman" role="status"></div>
@@ -145,13 +174,38 @@
   <button type="button" class="butang" data-tutup>Tutup</button>
 </dialog>
 
+<dialog id="dialogAktiviti" aria-labelledby="tajukBorangAktiviti">
+  <form id="borangAktiviti">
+    <h2 id="tajukBorangAktiviti"></h2>
+    <label for="namaAktiviti" class="label">Tajuk aktiviti</label>
+    <textarea id="namaAktiviti" rows="3" maxlength="150" aria-describedby="contohAktiviti"></textarea>
+    <p id="contohAktiviti">Contoh: Taklimat RCI di Ipoh</p>
+    <label for="tarikhAktiviti" class="label">Tarikh aktiviti</label>
+    <input id="tarikhAktiviti" type="date">
+    <p id="ralatAktiviti" class="ralat" role="alert"></p>
+    <button type="submit" id="simpanAktiviti" class="butang utama"></button>
+    <button type="button" class="butang" data-tutup>Batal</button>
+    <button type="button" id="buangAktiviti" class="butang bahaya">Buang aktiviti ini</button>
+  </form>
+  <div id="sahkanAktiviti" hidden>
+    <h2 id="tajukSahkanAktiviti" tabindex="-1"></h2>
+    <p id="huraiSahkanAktiviti"></p>
+    <p id="ralatBuangAktiviti" class="ralat" role="alert"></p>
+    <button type="button" id="yaBuangAktiviti" class="butang bahaya">Ya, buang</button>
+    <button type="button" id="takBuangAktiviti" class="butang">Tidak, kembali</button>
+  </div>
+</dialog>
+
 <div id="cetakan"></div>
+<div id="cetakanAlbum"></div>
 
 <noscript><p class="lebar">Sila hidupkan JavaScript untuk membuka senarai ini.</p></noscript>
-<script src="config.js?v=84e8ff72"></script>
-<script src="cari.js?v=84e8ff72"></script>
-<script src="cetak.js?v=84e8ff72"></script>
-<script src="gambar.js?v=84e8ff72"></script>
-<script src="app.js?v=84e8ff72"></script>
+<script src="config.js?v=28208a78"></script>
+<script src="cari.js?v=28208a78"></script>
+<script src="cetak.js?v=28208a78"></script>
+<script src="gambar.js?v=28208a78"></script>
+<script src="aktiviti.js?v=28208a78"></script>
+<script src="album.js?v=28208a78"></script>
+<script src="app.js?v=28208a78"></script>
 </body>
 </html>
