@@ -113,7 +113,7 @@ select { display: block; width: 100%; min-height: 3rem; padding: .5rem .8rem; fo
 .langkah li::marker { font-weight: 700; }
 .pautan { text-align: center; text-decoration: none; }
 #kongsi { margin-top: 1.2rem; }
-#cetakan, #cetakanAlbum { display: none; }
+#cetakan { display: none; }
 
 .urus { margin: 2rem 0 3rem; padding-top: 1rem; border-top: 2px solid #C5D0DF; }
 
@@ -140,15 +140,6 @@ dialog h2 { font-size: 1.4rem; line-height: 1.2; }
 @page { size: A4; margin: 14mm 12mm 16mm; @bottom-right { content: "Muka surat " counter(page) " / " counter(pages); font: 9pt "Noto Sans", Verdana, sans-serif; } }
 @media print {
   body:has(#cetakan > *) > *:not(#cetakan) { display: none !important; }
-  body[data-cetak=album]:has(#cetakanAlbum > *) > #cetakan { display: none; }
-  body[data-cetak=album]:has(#cetakanAlbum > *) > #cetakanAlbum { display: block !important; color: #000; }
-  .mukaAlbum { display: flex; flex-direction: column; width: calc(100% - 2pt); margin-left: 1pt; aspect-ratio: 186 / 254; min-height: 0; overflow: hidden; break-inside: avoid; } /* ikut lebar: iPhone mengira mm dengan cara lain */
-  .mukaAlbum + .mukaAlbum { break-before: page; }
-  .mukaAlbum h1 { margin: 0 8mm 4mm; font-size: 13pt; line-height: 1.25; text-align: center; text-transform: uppercase; text-decoration: underline; }
-  .gridAlbum { flex: 1; min-height: 0; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 3mm; }
-  .gridAlbum figure { display: flex; flex-direction: column; min-height: 0; margin: 0; border: .75pt solid #555; }
-  .gridAlbum img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
-  .gridAlbum figcaption { padding: 1.5mm 2mm; border-top: .75pt solid #555; font-size: 9.5pt; line-height: 1.3; }
   #cetakan { display: block; font-size: 10.5pt; line-height: 1.3; color: #000; }
   #cetakan h1 { font-size: 15pt; line-height: 1.25; }
   #cetakan h2 { margin: 2pt 0; font-size: 13pt; }

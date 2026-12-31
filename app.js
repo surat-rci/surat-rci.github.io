@@ -312,7 +312,7 @@ $('cari').addEventListener('input', lukis);
 $('padamCari').addEventListener('click', () => { $('cari').value = ''; lukis(); $('cari').focus(); });
 document.querySelectorAll('[name=tapis]').forEach(r => r.addEventListener('change', lukis));
 $('pilihCetak').addEventListener('change', () => lukisCetak(kerusi, hariIni));
-$('cetak').addEventListener('click', () => { document.body.dataset.cetak = 'status'; window.print(); });
+$('cetak').addEventListener('click', () => { $('petuaCetak').hidden = false; window.print(); });
 window.addEventListener('hashchange', () => { tunjukTab(); scrollTo(0, 0); });
 $('cubaLagi').addEventListener('click', () => muat());
 document.addEventListener('visibilitychange', () => {

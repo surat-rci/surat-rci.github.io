@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#12305A">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=28208a78">
+<link rel="stylesheet" href="style.css?v=60aad7fc">
 </head>
 <body>
 <header class="kepala">
@@ -101,14 +101,16 @@
       <label for="pilihCetak" class="label">Pilih seluruh negara atau satu negeri</label>
       <select id="pilihCetak"></select>
       <button id="cetak" class="butang utama">Cetak</button>
+      <p id="petuaCetak" hidden>Jika telefon bertanya tentang cetakan, tekan "Allow".</p>
     </details>
     <details class="dokumen" id="album" hidden>
-      <summary><span class="negeri">Cetak gambar serahan (hanya untuk admin)</span></summary>
+      <summary><span class="negeri">Gambar serahan dalam PDF (hanya untuk admin)</span></summary>
       <label for="pilihAlbum" class="label">Pilih seluruh negara, satu negeri atau aktiviti lain</label>
       <select id="pilihAlbum"></select>
       <p id="kiraAlbum" role="status"></p>
       <button id="sediaAlbum" class="butang utama">Sediakan gambar</button>
-      <button id="cetakAlbum" class="butang utama" hidden>Cetak gambar</button>
+      <a id="bukaAlbum" class="butang utama pautan" target="_blank" rel="noopener" hidden>Buka gambar (PDF)</a>
+      <button id="kongsiAlbum" class="butang" hidden>Kongsi, simpan atau cetak PDF</button>
       <p id="ralatAlbum" class="ralat" role="alert"></p>
     </details>
   </section>
@@ -197,15 +199,14 @@
 </dialog>
 
 <div id="cetakan"></div>
-<div id="cetakanAlbum"></div>
 
 <noscript><p class="lebar">Sila hidupkan JavaScript untuk membuka senarai ini.</p></noscript>
-<script src="config.js?v=28208a78"></script>
-<script src="cari.js?v=28208a78"></script>
-<script src="cetak.js?v=28208a78"></script>
-<script src="gambar.js?v=28208a78"></script>
-<script src="aktiviti.js?v=28208a78"></script>
-<script src="album.js?v=28208a78"></script>
-<script src="app.js?v=28208a78"></script>
+<script src="config.js?v=60aad7fc"></script>
+<script src="cari.js?v=60aad7fc"></script>
+<script src="cetak.js?v=60aad7fc"></script>
+<script src="gambar.js?v=60aad7fc"></script>
+<script src="aktiviti.js?v=60aad7fc"></script>
+<script src="album.js?v=60aad7fc"></script>
+<script src="app.js?v=60aad7fc"></script>
 </body>
 </html>
