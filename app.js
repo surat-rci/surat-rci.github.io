@@ -314,6 +314,9 @@ $('padamCari').addEventListener('click', () => { $('cari').value = ''; lukis(); 
 document.querySelectorAll('[name=tapis]').forEach(r => r.addEventListener('change', lukis));
 $('pilihCetak').addEventListener('change', () => lukisCetak(kerusi, hariIni));
 $('cetak').addEventListener('click', () => { $('petuaCetak').hidden = false; window.print(); });
+// Butang "Ke atas" muncul selepas skrol lebih daripada satu skrin.
+window.addEventListener('scroll', () => { $('keAtas').hidden = scrollY < innerHeight; }, { passive: true });
+$('keAtas').addEventListener('click', () => scrollTo(0, 0));
 window.addEventListener('hashchange', () => { tunjukTab(); scrollTo(0, 0); });
 $('cubaLagi').addEventListener('click', () => muat());
 document.addEventListener('visibilitychange', () => {
