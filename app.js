@@ -73,6 +73,7 @@ function tunjukTab() {
   document.querySelectorAll('[data-tab]').forEach(b => { b.hidden = b.dataset.tab !== tab; });
   document.querySelectorAll('.tab a').forEach(a => a.hash === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('kemajuan').hidden = tab !== 'senarai-ap' || !kerusi.length;
+  if (tab === 'dokumen') sediakanDokumen();
 }
 
 function tunjukMasa() {
@@ -318,6 +319,6 @@ $('cubaLagi').addEventListener('click', () => muat());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && kerusi.length && !document.querySelector('dialog[open]')) muat(true);
 });
-sediaGambar(); sediaAktiviti(); sediaAlbum();
+sediaGambar(); sediaAktiviti(); sediaAlbum(); sediaHantar();
 tunjukTab(); bukaSimpanan();
 muat();
