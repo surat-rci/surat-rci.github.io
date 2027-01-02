@@ -24,7 +24,8 @@ function sasaranSerahan(k, i) {
 }
 
 function bukaDialogGambar(s, boleh) {
-  bukaGambar(s, boleh); $('dialogGambar').showModal(); $('dialogGambar').scrollTop = 0;
+  bukaGambar(s, boleh); $('dialogGambar').showModal();
+  $('tajukGambar').focus(); $('dialogGambar').scrollTop = 0; // jika tidak, pelayar menyerlahkan butang pertama, iaitu "Buang gambar"
 }
 
 function bukaGambar(s, boleh) {

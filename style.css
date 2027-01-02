@@ -49,6 +49,7 @@ input::-webkit-search-cancel-button { display: none; }
 .butang:active { transform: translateY(1px); }
 .butang:disabled { cursor: progress; background: #DDE4EE; color: var(--dakwat); border-color: var(--garis); }
 :focus-visible { outline: 4px solid var(--kuning); outline-offset: 0; box-shadow: 0 0 0 7px var(--dakwat); }
+h2:focus-visible { outline: none; box-shadow: none; } /* tajuk difokus untuk pembaca skrin, bukan untuk ditekan */
 
 .terkini { margin-top: .3rem; }
 .tapis { border: 0; margin: 1.1rem 0 0; padding: 0; min-width: 0; }
