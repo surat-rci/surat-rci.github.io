@@ -5,13 +5,14 @@ let alamatAlbum = '', albumSiap = null, giliranAlbum = 0;
 
 function susunAlbum(kerusi, aktiviti, pilih, tarikh) {
   const gambar = pilih === 'aktiviti'
-    ? aktiviti.flatMap(a => a.gambar.map(id => ({ id, tarikh: a.tarikh, teks: `${tarikh(a.tarikh)} - ${a.tajuk}` })))
+    ? [...aktiviti].reverse().flatMap(a => // senarai: yang dimasukkan kemudian dahulu. PDF: pagi sebelum petang.
+      a.gambar.map(id => ({ id, tarikh: a.tarikh, teks: `${tarikh(a.tarikh)} - ${a.tajuk}` })))
     : kerusi.filter(k => !pilih || k.negeri === pilih).flatMap(k => k.serahan.flatMap(s => (s.gambar || []).map(id => ({
       // "untuk": ada serahan kepada AP sendiri dan ada kepada pejabat. Senarai tidak menyimpan yang mana satu.
       id, tarikh: s.tarikh, teks: `${s.tarikh ? tarikh(s.tarikh) : 'Tiada tarikh'} - ${s.oleh ? `${s.oleh} serah` : 'Serahan'} dokumen untuk ${k.mp}, AP ${k.kawasan} ${k.kod}`,
     }))));
   gambar.sort((a, b) => (a.tarikh || '9').localeCompare(b.tarikh || '9'));
-  return { gambar, tajuk: pilih === 'aktiviti' ? 'Aktiviti-aktiviti lain' : `Kronologi usaha serahan dokumen mohon RCI kepada Ahli Parlimen (AP) di ${pilih || 'seluruh negara'}` };
+  return { gambar, tajuk: pilih === 'aktiviti' ? 'Kronologi taklimat dan aktiviti mohon RCI kiraan pencen SSPA 2024' : `Kronologi usaha serahan dokumen mohon RCI kepada Ahli Parlimen (AP) di ${pilih || 'seluruh negara'}` };
 }
 
 function halamanAlbum(gambar) { return Array.from({ length: Math.ceil(gambar.length / 6) }, (_, i) => gambar.slice(i * 6, i * 6 + 6)); }
