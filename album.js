@@ -1,5 +1,5 @@
 'use strict';
-// Gambar dalam satu PDF: 6 gambar setiap muka surat, ikut tarikh. Gambar serahan hanya selepas PIN, gambar aktiviti untuk semua.
+// Gambar dalam satu PDF: 6 gambar setiap muka surat, ikut tarikh. Semua orang boleh guna.
 const SERENTAK = 4;
 
 function susunAlbum(kerusi, aktiviti, pilih, tarikh) {
@@ -162,7 +162,7 @@ function lukisAlbum() {
     pilih.value = dulu;
     if (pilih.selectedIndex < 0) pilih.value = '';
   }
-  $('album').hidden = !simpanan.get();
+  $('notaAlbum').hidden = !simpanan.get(); // cara menambah gambar: untuk admin sahaja
   albumUtama.lukis(); albumAktiviti.lukis();
 }
 
