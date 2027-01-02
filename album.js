@@ -1,7 +1,6 @@
 'use strict';
 // Semua gambar serahan dalam satu PDF: 6 gambar setiap muka surat, ikut tarikh. Hanya selepas PIN.
 const SERENTAK = 4;
-let alamatAlbum = '', albumSiap = null, giliranAlbum = 0;
 
 function susunAlbum(kerusi, aktiviti, pilih, tarikh) {
   const gambar = pilih === 'aktiviti'
@@ -77,7 +76,7 @@ async function lukisMuka(x, isi, tajuk, nombor, muka, jumlah) {
 }
 
 // Satu kanvas untuk semua muka surat, supaya telefon tidak kehabisan ingatan.
-async function failAlbum(tajuk, gambar, masih) {
+async function failAlbum(tajuk, gambar, pilihan, masih) {
   const c = document.createElement('canvas'), muka = [], halaman = halamanAlbum(gambar); c.width = 1654; c.height = 2339;
   await Promise.all(['400', '700'].map(b => document.fonts.load(`${b} 26px "Noto Sans"`).catch(() => {})));
   for (const [i, isi] of halaman.entries()) {
@@ -87,58 +86,76 @@ async function failAlbum(tajuk, gambar, masih) {
     muka.push({ data: new Uint8Array(await fail.arrayBuffer()), w: c.width, h: c.height });
   }
   c.width = c.height = 0;
-  const nama = `Gambar RCI - ${$('pilihAlbum').selectedOptions[0].text} - ${hariIni}.pdf`;
-  return new File(pdfAlbum(muka, tajuk), nama, { type: 'application/pdf' });
+  return new File(pdfAlbum(muka, tajuk), `Gambar RCI - ${pilihan} - ${hariIni}.pdf`, { type: 'application/pdf' });
 }
 
 const bolehKongsi = fail => { try { return !!navigator.canShare?.({ files: [fail] }); } catch { return false; } };
 
-function kosongkanAlbum() {
-  giliranAlbum++; // hentikan kerja yang masih berjalan
-  if (alamatAlbum) URL.revokeObjectURL(alamatAlbum);
-  alamatAlbum = ''; albumSiap = null; $('bukaAlbum').removeAttribute('href');
-  $('bukaAlbum').hidden = $('kongsiAlbum').hidden = true; $('sediaAlbum').hidden = false;
-  $('sediaAlbum').textContent = 'Sediakan gambar'; $('ralatAlbum').textContent = '';
-  const n = susunAlbum(kerusi, aktiviti, $('pilihAlbum').value, tarikhBiasa).gambar.length;
-  $('kiraAlbum').textContent = n ? `${n} gambar, ${Math.ceil(n / 6)} muka surat.` : 'Tiada gambar untuk pilihan ini.';
-  $('sediaAlbum').disabled = !n;
-}
+// Satu panel PDF. Ada dua: dalam Dokumen (boleh pilih) dan dalam Aktiviti (aktiviti sahaja). 'akhir' ialah hujung id butangnya.
+function panelAlbum(akhir, pilihan, nama) {
+  const $p = id => $(`${id}Album${akhir}`), panel = { fail: null, lukis, sedia };
+  let alamat = '', giliran = 0, tanda = '';
+  const susun = () => susunAlbum(kerusi, aktiviti, pilihan(), tarikhBiasa);
 
-async function sediakanAlbum() {
-  kosongkanAlbum();
-  const giliran = giliranAlbum, { tajuk, gambar } = susunAlbum(kerusi, aktiviti, $('pilihAlbum').value, tarikhBiasa), masih = () => giliran === giliranAlbum;
-  let mula = 0, siap = 0;
-  const kira = () => { $('sediaAlbum').textContent = `Membuka gambar: ${siap} daripada ${gambar.length}`; };
-  $('sediaAlbum').disabled = true; kira();
-  await Promise.all(Array.from({ length: SERENTAK }, async () => {
-    while (mula < gambar.length && masih()) {
-      const g = gambar[mula++]; g.data = await ambilGambar(g.id);
-      if (g.data && masih()) { siap++; kira(); }
-    }
-  }));
-  if (!masih()) return;
-  if (siap < gambar.length) { // jangan beri set yang tidak lengkap
-    kosongkanAlbum();
-    $('ralatAlbum').textContent = `${gambar.length - siap} gambar tidak dapat dibuka. Periksa internet, kemudian tekan "Sediakan gambar" sekali lagi.`;
-    return;
+  function kosongkan() {
+    giliran++; // hentikan kerja yang masih berjalan
+    if (alamat) URL.revokeObjectURL(alamat);
+    alamat = ''; panel.fail = null; $p('buka').removeAttribute('href');
+    $p('buka').hidden = $p('kongsi').hidden = true; $p('sedia').hidden = false;
+    $p('sedia').textContent = 'Sediakan gambar'; $p('ralat').textContent = '';
+    const n = susun().gambar.length, tiada = pilihan() === 'aktiviti' ? aktiviti.filter(a => !a.gambar.length).length : 0;
+    $p('kira').textContent = (n ? `${n} gambar, ${Math.ceil(n / 6)} muka surat.` : 'Tiada gambar untuk pilihan ini.')
+      + (tiada ? ` ${tiada} aktiviti belum ada gambar dan tidak masuk dalam PDF.` : '');
+    $p('sedia').disabled = !n;
   }
-  $('sediaAlbum').textContent = 'Menyusun muka surat…';
-  const fail = await failAlbum(tajuk, gambar, masih).catch(() => null);
-  if (!masih()) return;
-  if (!fail) { kosongkanAlbum(); $('ralatAlbum').textContent = 'PDF tidak dapat dibuat. Cuba sekali lagi, atau pilih satu negeri.'; return; }
-  albumSiap = fail; alamatAlbum = URL.createObjectURL(fail);
-  $('bukaAlbum').href = alamatAlbum; $('sediaAlbum').hidden = true; $('bukaAlbum').hidden = false; $('kongsiAlbum').hidden = !bolehKongsi(fail); $('bukaAlbum').focus();
-  $('kiraAlbum').textContent = `${gambar.length} gambar sudah sedia dalam satu fail PDF.`;
+
+  async function sediakan() {
+    kosongkan();
+    const ini = giliran, { tajuk, gambar } = susun(), masih = () => ini === giliran;
+    let mula = 0, siap = 0;
+    const kira = () => { $p('sedia').textContent = `Membuka gambar: ${siap} daripada ${gambar.length}`; };
+    $p('sedia').disabled = true; kira();
+    await Promise.all(Array.from({ length: SERENTAK }, async () => {
+      while (mula < gambar.length && masih()) {
+        const g = gambar[mula++]; g.data = await ambilGambar(g.id);
+        if (g.data && masih()) { siap++; kira(); }
+      }
+    }));
+    if (!masih()) return;
+    if (siap < gambar.length) { // jangan beri set yang tidak lengkap
+      kosongkan();
+      $p('ralat').textContent = `${gambar.length - siap} gambar tidak dapat dibuka. Periksa internet, kemudian tekan "Sediakan gambar" sekali lagi.`;
+      return;
+    }
+    $p('sedia').textContent = 'Menyusun muka surat…';
+    const fail = await failAlbum(tajuk, gambar, nama(), masih).catch(() => null);
+    if (!masih()) return;
+    if (!fail) { kosongkan(); $p('ralat').textContent = `PDF tidak dapat dibuat. Cuba sekali lagi${akhir ? '' : ', atau pilih satu negeri'}.`; return; }
+    panel.fail = fail; alamat = URL.createObjectURL(fail);
+    $p('buka').href = alamat; $p('sedia').hidden = true; $p('buka').hidden = false; $p('kongsi').hidden = !bolehKongsi(fail); $p('buka').focus();
+    $p('kira').textContent = `${gambar.length} gambar sudah sedia dalam satu fail PDF.`;
+  }
+
+  async function kongsikan() {
+    $p('ralat').textContent = '';
+    try { await navigator.share({ files: [panel.fail] }); }
+    catch (e) { if (e.name !== 'AbortError') $p('ralat').textContent = 'PDF tidak dapat dikongsi. Tekan "Buka gambar (PDF)".'; }
+  }
+
+  // Dipanggil setiap kali senarai berubah. Set yang sudah disediakan dibuang hanya jika gambarnya berubah.
+  function lukis() {
+    $(`album${akhir}`).hidden = !simpanan.get();
+    const baharu = JSON.stringify([susun(), pilihan() === 'aktiviti' && aktiviti.length]);
+    if (baharu !== tanda) { tanda = baharu; kosongkan(); }
+  }
+
+  function sedia() { $p('sedia').addEventListener('click', sediakan); $p('kongsi').addEventListener('click', kongsikan); }
+  return panel;
 }
 
-async function kongsikanAlbum() {
-  $('ralatAlbum').textContent = '';
-  try { await navigator.share({ files: [albumSiap] }); }
-  catch (e) { if (e.name !== 'AbortError') $('ralatAlbum').textContent = 'PDF tidak dapat dikongsi. Tekan "Buka gambar (PDF)".'; }
-}
+const albumUtama = panelAlbum('', () => $('pilihAlbum').value, () => $('pilihAlbum').selectedOptions[0].text);
+const albumAktiviti = panelAlbum('Aktiviti', () => 'aktiviti', () => 'Aktiviti-aktiviti lain');
 
-// Dipanggil setiap kali senarai berubah. Set yang sudah disediakan dibuang hanya jika gambarnya berubah.
-let tandaAlbum = '';
 function lukisAlbum() {
   const pilih = $('pilihAlbum'), dulu = pilih.value, negeri = [...new Set(kerusi.map(k => k.negeri))];
   if (pilih.options.length !== negeri.length + 2) {
@@ -146,14 +163,11 @@ function lukisAlbum() {
     pilih.value = dulu;
     if (pilih.selectedIndex < 0) pilih.value = '';
   }
-  $('album').hidden = !simpanan.get();
-  const tanda = JSON.stringify(susunAlbum(kerusi, aktiviti, pilih.value, tarikhBiasa));
-  if (tanda !== tandaAlbum) { tandaAlbum = tanda; kosongkanAlbum(); }
+  albumUtama.lukis(); albumAktiviti.lukis();
 }
 
 // Dipanggil oleh app.js.
 function sediaAlbum() {
-  $('pilihAlbum').addEventListener('change', lukisAlbum);
-  $('sediaAlbum').addEventListener('click', sediakanAlbum);
-  $('kongsiAlbum').addEventListener('click', kongsikanAlbum);
+  $('pilihAlbum').addEventListener('change', albumUtama.lukis);
+  albumUtama.sedia(); albumAktiviti.sedia();
 }
