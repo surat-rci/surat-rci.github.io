@@ -1,5 +1,5 @@
 'use strict';
-// Tambah serahan atau gambar dari tab Dokumen: pilih negeri dan kawasan, kemudian guna baris, borang dan dialog gambar yang sama seperti Senarai AP. Semua orang nampak butangnya, PIN diminta apabila ditekan.
+// Tambah serahan atau gambar dari tab Dokumen: pilih negeri dan kawasan, kemudian guna baris, borang dan dialog gambar yang sama seperti Senarai AP. Semua orang nampak butangnya, PIN diminta setiap kali ditekan.
 function lukisPilih() {
   const boleh = !!simpanan.get() && segar;
   $('tambahSerahan').hidden = !segar;
@@ -25,7 +25,7 @@ function sediaTambah() {
     $('dialogPilih').showModal(); isiKawasan(); // negeri dengan satu kawasan sahaja masih perlu dipilih, supaya langkahnya sentiasa sama
     $('tajukPilih').focus(); $('dialogPilih').scrollTop = 0;
   };
-  $('tambahSerahan').addEventListener('click', () => simpanan.get() ? buka() : bukaPin('', buka));
+  $('tambahSerahan').addEventListener('click', () => bukaPin('', buka));
   $('pilihNegeri').addEventListener('change', isiKawasan);
   $('pilihKawasan').addEventListener('change', () => { $('siapPilih').textContent = ''; lukisPilih(); });
 }

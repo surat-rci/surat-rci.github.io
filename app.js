@@ -282,7 +282,9 @@ function bukaPin(mesej = '', seterusnya = null) {
 
 $('borangPin').addEventListener('submit', async e => {
   e.preventDefault();
-  const b = e.submitter || $('borangPin').querySelector('[type=submit]'), pin = $('pin').value.trim();
+  const b = e.submitter || $('borangPin').querySelector('[type=submit]'), pin = $('pin').value.trim(), terus = selepasPin;
+  // Telefon ini sudah masuk: semak di sini, supaya iPhone benarkan WhatsApp dibuka terus selepas sentuhan.
+  if (terus && pin && pin === simpanan.get()) { $('dialogPin').close(); return terus(); }
   b.disabled = true; b.textContent = 'Sedang menyemak…'; $('ralatPin').textContent = '';
   const j = await panggil({ tindakan: 'semak', pin });
   b.disabled = false; b.textContent = 'Masuk';
@@ -318,6 +320,10 @@ $('yaBuang').addEventListener('click', () =>
 document.querySelectorAll('[data-tutup]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('cancel', e => { if (d.querySelector('button:disabled')) e.preventDefault(); }));
 $('masuk').addEventListener('click', () => bukaPin());
+$('kongsi').addEventListener('click', e => {
+  e.preventDefault();
+  bukaPin('', () => { if (!window.open($('kongsi').href, '_blank')) location.href = $('kongsi').href; });
+});
 $('makluman').addEventListener('click', () => { $('makluman').textContent = ''; });
 $('keluar').addEventListener('click', () => { simpanan.buang(); lukis(); });
 $('cari').addEventListener('input', lukis);
