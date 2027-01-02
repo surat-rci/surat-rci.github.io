@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#12305A">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=9bfe0264">
+<link rel="stylesheet" href="style.css?v=66bd00da">
 </head>
 <body>
 <header class="kepala">
@@ -92,6 +92,7 @@
     <a id="hantarDokumen" class="butang utama pautan" href="https://wa.me/?text=Salam.%20Mohon%20cetak%203%20dokumen%20ini%3A%0A%0A1.%20Surat%20iringan%20%281%20muka%20surat%29%0Ahttps%3A%2F%2Fsurat-rci.github.io%2Fdokumen%2F1-surat-iringan.pdf%0A%0A2.%20Ringkasan%20memorandum%20%282%20muka%20surat%29%0Ahttps%3A%2F%2Fsurat-rci.github.io%2Fdokumen%2F2-ringkasan-memorandum.pdf%0A%0A3.%20Surat%20permohonan%20RCI%20%2822%20muka%20surat%29%0Ahttps%3A%2F%2Fsurat-rci.github.io%2Fdokumen%2F3-surat-permohonan.pdf" target="_blank" rel="noopener">Hantar ketiga-tiga dokumen ke WhatsApp</a>
     <p id="ralatHantar" class="ralat" role="alert"></p>
     <p>Untuk kedai cetak atau orang lain. Pilih WhatsApp, kemudian pilih nama penerima.</p>
+    <button id="tambahSerahan" class="butang utama" hidden>+ Tambah serahan atau gambar</button>
     <details class="dokumen" id="cetakStatus" hidden>
       <summary><span class="negeri">Cetak status serahan</span></summary>
       <label for="pilihCetak" class="label">Pilih seluruh negara atau satu negeri</label>
@@ -103,7 +104,7 @@
       <summary><span class="negeri">Gambar serahan dalam PDF (hanya untuk admin)</span></summary>
       <label for="pilihAlbum" class="label">Pilih seluruh negara, satu negeri atau aktiviti lain</label>
       <select id="pilihAlbum"></select>
-      <p>PDF ini ikut gambar dalam aplikasi. Untuk tambah atau buang gambar, buka <a href="#senarai-ap">Senarai AP</a> atau <a href="#aktiviti">Aktiviti</a>. Kemudian sediakan PDF sekali lagi.</p>
+      <p>PDF ini ikut gambar dalam aplikasi. Untuk tambah atau buang gambar serahan, tekan "+ Tambah serahan atau gambar" di atas. Untuk gambar aktiviti, buka <a href="#aktiviti">Aktiviti</a>. Kemudian sediakan PDF sekali lagi.</p>
       <p id="kiraAlbum" role="status"></p>
       <button id="sediaAlbum" class="butang utama">Sediakan gambar</button>
       <a id="bukaAlbum" class="butang utama pautan" target="_blank" rel="noopener" hidden>Buka gambar (PDF)</a>
@@ -149,6 +150,17 @@
     <button type="submit" class="butang utama">Masuk</button>
     <button type="button" class="butang" data-tutup>Batal</button>
   </form>
+</dialog>
+
+<dialog id="dialogPilih" aria-labelledby="tajukPilih">
+  <h2 id="tajukPilih" tabindex="-1">Tambah serahan atau gambar</h2>
+  <label for="pilihNegeri" class="label">1. Pilih negeri</label>
+  <select id="pilihNegeri"></select>
+  <label for="pilihKawasan" class="label">2. Pilih kawasan</label>
+  <select id="pilihKawasan"></select>
+  <p id="siapPilih" class="siap" role="status"></p>
+  <ul id="rekodPilih"></ul>
+  <button type="button" class="butang" data-tutup>Tutup</button>
 </dialog>
 
 <dialog id="dialogSurat" aria-labelledby="tajukSurat">
@@ -215,13 +227,14 @@
 <div id="cetakan"></div>
 
 <noscript><p class="lebar">Sila hidupkan JavaScript untuk membuka senarai ini.</p></noscript>
-<script src="config.js?v=9bfe0264"></script>
-<script src="cari.js?v=9bfe0264"></script>
-<script src="cetak.js?v=9bfe0264"></script>
-<script src="gambar.js?v=9bfe0264"></script>
-<script src="aktiviti.js?v=9bfe0264"></script>
-<script src="album.js?v=9bfe0264"></script>
-<script src="hantar.js?v=9bfe0264"></script>
-<script src="app.js?v=9bfe0264"></script>
+<script src="config.js?v=66bd00da"></script>
+<script src="cari.js?v=66bd00da"></script>
+<script src="cetak.js?v=66bd00da"></script>
+<script src="gambar.js?v=66bd00da"></script>
+<script src="aktiviti.js?v=66bd00da"></script>
+<script src="album.js?v=66bd00da"></script>
+<script src="hantar.js?v=66bd00da"></script>
+<script src="tambah.js?v=66bd00da"></script>
+<script src="app.js?v=66bd00da"></script>
 </body>
 </html>

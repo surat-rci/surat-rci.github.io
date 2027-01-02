@@ -174,7 +174,7 @@ function lukis() {
     j.append(el('span', 'negeri', 'Jumlah'), elKira(kerusi, tapis));
     $('senarai').append(j);
   }
-  lukisCetak(kerusi, hariIni); lukisAktiviti(); lukisAlbum();
+  lukisCetak(kerusi, hariIni); lukisAktiviti(); lukisAlbum(); lukisPilih();
 }
 
 function baris(k, boleh) {
@@ -251,6 +251,11 @@ async function hantar(serahan, butang, tempatRalat, teksSiap) {
   const j = await kirim({ tindakan: 'simpan', kod: pilihan.kod, asal: pilihan.serahan, serahan }, butang, tempatRalat);
   if (!j) return;
   $('dialogSurat').close();
+  if ($('dialogPilih').open && serahan.length > pilihan.serahan.length) { // serahan baharu dari tab Dokumen: terus ke gambar, sama seperti aktiviti
+    bukaDialogGambar(sasaranSerahan(j.kerusi, nombor), true);
+    $('siapGambar').textContent = 'Serahan telah disimpan. Sekarang tambah gambar.';
+    return;
+  }
   document.querySelector(`#${j.kerusi.kod} button`)?.focus({ preventScroll: true });
   maklum(`${j.kerusi.kod} ${j.kerusi.kawasan} ${teksSiap}`);
 }
@@ -264,6 +269,7 @@ function ganti(j) {
 
 let masaMaklum;
 function maklum(t) {
+  if ($('dialogPilih').open) { $('siapPilih').textContent = t; return; } // makluman biasa berada di belakang dialog
   $('makluman').textContent = t; clearTimeout(masaMaklum);
   masaMaklum = setTimeout(() => { $('makluman').textContent = ''; }, 8000);
 }
@@ -322,6 +328,6 @@ $('cubaLagi').addEventListener('click', () => muat());
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && kerusi.length && !document.querySelector('dialog[open]')) muat(true);
 });
-sediaGambar(); sediaAktiviti(); sediaAlbum(); sediaHantar();
+sediaGambar(); sediaAktiviti(); sediaAlbum(); sediaHantar(); sediaTambah();
 tunjukTab(); bukaSimpanan();
 muat();

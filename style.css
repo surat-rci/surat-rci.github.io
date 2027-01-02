@@ -125,6 +125,8 @@ dialog h2 { font-size: 1.4rem; line-height: 1.2; }
 .mpBesar { margin-top: .3rem; }
 .nomborSurat { margin-top: .6rem; font-weight: 700; }
 .labelNama { margin-top: .6rem; }
+#rekodPilih { margin-top: .6rem; }
+#rekodPilih .kerusi { border-top: 0; }
 .namaDulu { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 .namaDulu .butang { width: auto; margin: 0; font-weight: 400; }
 .ralat { color: var(--merah); font-weight: 700; margin-top: .8rem; }
