@@ -11,7 +11,7 @@ const pemerhati = new IntersectionObserver(semua => semua.forEach(e => {
 let tandaAktiviti = '';
 function lukisAktiviti() {
   const boleh = !!simpanan.get() && segar, tanda = JSON.stringify([aktiviti, boleh]);
-  $('tambahAktiviti').hidden = !boleh;
+  $('tambahAktiviti').hidden = !segar; // semua orang nampak, PIN diminta apabila ditekan
   $('tiadaAktiviti').hidden = aktiviti.length > 0;
   if (tanda === tandaAktiviti) return; // supaya gambar tidak berkelip setiap kali senarai disemak
   tandaAktiviti = tanda;
@@ -58,7 +58,7 @@ function bukaAktiviti(a) {
 
 // Dipanggil oleh app.js.
 function sediaAktiviti() {
-  $('tambahAktiviti').addEventListener('click', () => bukaAktiviti(null));
+  $('tambahAktiviti').addEventListener('click', () => simpanan.get() ? bukaAktiviti(null) : bukaPin('', () => bukaAktiviti(null)));
   $('borangAktiviti').addEventListener('submit', async e => {
     e.preventDefault();
     const lama = aktivitiPilihan, id = lama ? lama.id : idBaharu, tajuk = $('namaAktiviti').value.trim(), tarikh = $('tarikhAktiviti').value;

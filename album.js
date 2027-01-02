@@ -1,5 +1,5 @@
 'use strict';
-// Semua gambar serahan dalam satu PDF: 6 gambar setiap muka surat, ikut tarikh. Hanya selepas PIN.
+// Gambar dalam satu PDF: 6 gambar setiap muka surat, ikut tarikh. Gambar serahan hanya selepas PIN, gambar aktiviti untuk semua.
 const SERENTAK = 4;
 
 function susunAlbum(kerusi, aktiviti, pilih, tarikh) {
@@ -144,7 +144,6 @@ function panelAlbum(akhir, pilihan, nama) {
 
   // Dipanggil setiap kali senarai berubah. Set yang sudah disediakan dibuang hanya jika gambarnya berubah.
   function lukis() {
-    $(`album${akhir}`).hidden = !simpanan.get();
     const baharu = JSON.stringify([susun(), pilihan() === 'aktiviti' && aktiviti.length]);
     if (baharu !== tanda) { tanda = baharu; kosongkan(); }
   }
@@ -163,6 +162,7 @@ function lukisAlbum() {
     pilih.value = dulu;
     if (pilih.selectedIndex < 0) pilih.value = '';
   }
+  $('album').hidden = !simpanan.get();
   albumUtama.lukis(); albumAktiviti.lukis();
 }
 

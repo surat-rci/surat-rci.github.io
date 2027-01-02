@@ -274,7 +274,9 @@ function maklum(t) {
   masaMaklum = setTimeout(() => { $('makluman').textContent = ''; }, 8000);
 }
 
-function bukaPin(mesej = '') {
+let selepasPin = null; // apa yang dibuka sebaik PIN diterima
+function bukaPin(mesej = '', seterusnya = null) {
+  selepasPin = seterusnya;
   $('pin').value = ''; $('ralatPin').textContent = mesej; $('dialogPin').showModal(); $('pin').focus();
 }
 
@@ -288,7 +290,10 @@ $('borangPin').addEventListener('submit', async e => {
     $('ralatPin').textContent = j.ralat === 'pin' || j.ralat === 'pin_banyak' ? RALAT[j.ralat] : RALAT.rangkaian;
     return;
   }
-  simpanan.set(pin); $('dialogPin').close(); lukis(); scrollTo(0, 0);
+  const teruskan = $('dialogPin').open && selepasPin; // ditutup semasa menyemak: jangan buka borang
+  simpanan.set(pin); $('dialogPin').close(); lukis();
+  if (teruskan) return teruskan();
+  scrollTo(0, 0);
   maklum('Anda boleh mengemas kini senarai sekarang.');
 });
 $('borangSurat').addEventListener('submit', e => {
